@@ -13,6 +13,7 @@ backups/
 docs/
 mmux*
 .agents/
+.vscode/
 # Catalog pipeline: only its deps stay out of git
 /catalog/node_modules/
 /catalog/.env.catalog*
@@ -26,3 +27,4 @@ uploads/
 snapshots/*
 # Agent worktrees (local only)
 .claude/worktrees/
+.cursor/*
