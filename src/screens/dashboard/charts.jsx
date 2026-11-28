@@ -205,7 +205,7 @@ RankBars.propTypes = {
 
 RankBars.defaultProps = { emptyText: 'No data for this period' };
 
-const SEGMENT_COLORS = ['var(--rq-series-1)', 'var(--rq-series-2)', 'var(--rq-series-3)'];
+const SEGMENT_COLORS = ['var(--rq-series-1)', 'var(--rq-series-2)', 'var(--rq-series-3)', 'var(--rq-series-1-soft)'];
 
 /** One whole split into parts (tall segmented bar). Legend names each part; blocks carry their share. */
 export const SegmentBar = ({ parts }) => {

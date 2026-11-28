@@ -1,26 +1,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useHistory } from 'react-router-dom';
-import { Button, Empty, Segmented, Select, Skeleton, Tag } from 'antd';
+import { Button, Empty, Segmented, Select, Skeleton } from 'antd';
 import {
-  ShopOutlined,
-  AppstoreOutlined,
-  OrderedListOutlined,
-  ShoppingOutlined,
-  MessageOutlined,
-  WarningOutlined,
   ReloadOutlined,
   ArrowUpOutlined,
   ArrowDownOutlined,
   MinusOutlined,
-  ClockCircleOutlined,
-  ThunderboltOutlined,
 } from '@ant-design/icons';
 import { netWorkCall, apiConfig, checkUserRole } from '../../app/utils';
 import { useGlobalStore, useChatStore } from '../../app/services';
 import Routes from '../../app/routes/routes';
 import { adminTabPath } from '../../app/components/navbar/navConfig';
-import { TrendChart, RankBars, SegmentBar, HourBars, Sparkline } from './charts';
+import { TrendChart, RankBars, SegmentBar, HourBars } from './charts';
 import {
   RANGE_OPTIONS,
   ACTIVE_STATUSES,
@@ -50,7 +42,7 @@ const STATUS_LABEL = {
 };
 const statusTone = (s) => (s === 'completed' ? 'done' : s === 'cancelled' || s === 'rejected' ? 'bad' : 'active');
 
-/** Delta chip vs the previous period. Up is good for sales/orders/completion, so colour follows direction only. */
+/** Delta vs the previous period. Colour follows direction only. */
 const Delta = ({ value, suffix = '' }) => {
   if (value === null) return <span className="rq-dash-delta rq-dash-delta--flat">new</span>;
   if (Math.abs(value) < 0.5) {
@@ -71,29 +63,21 @@ const Delta = ({ value, suffix = '' }) => {
 
 Delta.propTypes = { value: PropTypes.number, suffix: PropTypes.string };
 
-const Tile = ({ label, value, Icon, delta, hint, spark, tone }) => (
+const Tile = ({ label, value, delta, hint, tone }) => (
   <div className={`rq-dash-tile${tone ? ` rq-dash-tile--${tone}` : ''}`}>
-    <div className="rq-dash-tile-top">
-      <span className="rq-dash-tile-label">{label}</span>
-      <span className="rq-dash-tile-icon" aria-hidden="true">
-        <Icon />
-      </span>
-    </div>
+    <span className="rq-dash-tile-label">{label}</span>
     <div className="rq-dash-tile-value">{value}</div>
     <div className="rq-dash-tile-foot">
       {delta !== undefined ? <Delta value={delta} suffix=" vs prev" /> : <span className="rq-dash-muted">{hint}</span>}
     </div>
-    {spark && spark.length > 0 && <Sparkline values={spark} />}
   </div>
 );
 
 Tile.propTypes = {
   label: PropTypes.string.isRequired,
   value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-  Icon: PropTypes.elementType.isRequired,
   delta: PropTypes.number,
   hint: PropTypes.string,
-  spark: PropTypes.arrayOf(PropTypes.number),
   tone: PropTypes.string,
 };
 
@@ -154,7 +138,6 @@ const DashboardScreen = () => {
         let allOrders = ownerRes?.data || [];
 
         if (isAdmin) {
-          // Admin sees the platform-wide order book; the owner slice is the fallback if denied
           const adminRes = await netWorkCall(apiConfig.orders_admin, 'GET', null, true);
           if (!alive) return;
           if (adminRes?.data) allOrders = adminRes.data;
@@ -184,7 +167,6 @@ const DashboardScreen = () => {
     };
   }, [user_data, history, isAdmin, reloadKey]);
 
-  // One scope for every card: the store filter applies to orders and listings alike
   const scopedOrders = useMemo(
     () => (shopFilter === 'all' ? orders : orders.filter((o) => (o.shop?.id || o.shop_id) === shopFilter)),
     [orders, shopFilter]
@@ -219,8 +201,6 @@ const DashboardScreen = () => {
       salesDelta: pctChange(s.sales, p.sales),
       ordersDelta: pctChange(s.count, p.count),
       aovDelta: pctChange(s.aov, p.aov),
-      sparkSales: series.map((d) => d.sales),
-      sparkOrders: series.map((d) => d.orders),
     };
   }, [scopedOrders, scopedListings, days]);
 
@@ -232,6 +212,7 @@ const DashboardScreen = () => {
   const scopeName =
     shopFilter === 'all' ? (isAdmin ? 'Platform' : shops.length === 1 ? shops[0].shop_name : 'All stores') : shopNames.get(shopFilter) || 'Store';
   const rangeLabel = `${days} days`;
+  const roleLabel = isAdmin ? 'Platform admin' : 'Store owner';
 
   if (loading && !orders.length && !shops.length) {
     return (
@@ -248,7 +229,7 @@ const DashboardScreen = () => {
       <div className="rq-dash">
         <div className="rq-dash-inner">
           <div className="rq-dash-empty">
-            <Empty description="Could not load the dashboard right now.">
+            <Empty description="Could not load the dashboard right now">
               <Button icon={<ReloadOutlined />} onClick={() => setReloadKey((k) => k + 1)}>
                 Try again
               </Button>
@@ -279,25 +260,23 @@ const DashboardScreen = () => {
   return (
     <div className="rq-dash">
       <div className="rq-dash-inner">
-        {/* Hero: one headline figure + the context that explains it */}
         <section className="rq-dash-hero">
           <div className="rq-dash-hero-main">
-            <div className="rq-dash-hero-kicker">{isAdmin ? 'Platform dashboard' : 'Business dashboard'}</div>
-            <h1 className="rq-dash-hero-title">Dashboard</h1>
+            <div className="rq-dash-hero-kicker">{roleLabel} · {scopeName}</div>
+            <h1 className="rq-dash-hero-title">Sales</h1>
             <div className="rq-dash-hero-figure">{formatMoney(s.sales)}</div>
             <div className="rq-dash-hero-caption">
-              Sales in the last {rangeLabel} · <Delta value={model.salesDelta} suffix=" vs previous period" />
+              Last {rangeLabel} · <Delta value={model.salesDelta} suffix=" vs previous period" />
             </div>
           </div>
           <div className="rq-dash-hero-side">
-            <div className="rq-dash-hero-chips">
-              <Tag>{isAdmin ? 'Platform admin' : 'Store owner'}</Tag>
-              <Tag>{scopeName}</Tag>
-              {model.open.length > 0 && (
-                <Tag color="blue">
-                  {model.open.length} open order{model.open.length === 1 ? '' : 's'}
-                </Tag>
-              )}
+            <div className="rq-dash-hero-meta">
+              <span className={`rq-dash-live${model.open.length ? '' : ' rq-dash-live--quiet'}`}>
+                <span className="rq-dash-live-dot" aria-hidden="true" />
+                {model.open.length
+                  ? `${model.open.length} open order${model.open.length === 1 ? '' : 's'}`
+                  : 'No open orders'}
+              </span>
             </div>
             <div className="rq-dash-hero-actions">
               <Button onClick={() => history.push(Routes.orders)}>Orders</Button>
@@ -318,7 +297,6 @@ const DashboardScreen = () => {
           </div>
         </section>
 
-        {/* One filter row for every card below */}
         <div className="rq-dash-filters" role="group" aria-label="Dashboard filters">
           <Segmented
             value={days}
@@ -339,38 +317,45 @@ const DashboardScreen = () => {
           )}
         </div>
 
-        {/* KPI tiles */}
         <div className="rq-dash-tiles">
-          <Tile label="Orders" value={s.count} Icon={OrderedListOutlined} delta={model.ordersDelta} spark={model.sparkOrders} />
-          <Tile label="Avg order value" value={formatMoneyFull(s.aov)} Icon={ShoppingOutlined} delta={model.aovDelta} />
-          <Tile label="Completion rate" value={formatPct(s.completionRate)} Icon={ThunderboltOutlined} hint={`${s.completed} completed`} />
-          <Tile label="Cancellation rate" value={formatPct(s.cancelRate)} Icon={WarningOutlined} hint={`${s.cancelled} cancelled`} tone={s.cancelRate >= 0.15 ? 'warn' : undefined} />
-          <Tile label="Open right now" value={model.open.length} Icon={ClockCircleOutlined} hint={model.open.length ? 'Needs action' : 'All caught up'} tone={model.open.length ? 'accent' : undefined} />
+          <Tile label="Orders" value={s.count} delta={model.ordersDelta} />
+          <Tile label="Avg order value" value={formatMoneyFull(s.aov)} delta={model.aovDelta} />
+          <Tile label="Completion rate" value={formatPct(s.completionRate)} hint={`${s.completed} completed`} />
+          <Tile
+            label="Cancellation rate"
+            value={formatPct(s.cancelRate)}
+            hint={`${s.cancelled} cancelled`}
+            tone={s.cancelRate >= 0.15 ? 'warn' : undefined}
+          />
+          <Tile
+            label="Open right now"
+            value={model.open.length}
+            hint={model.open.length ? 'Needs action' : 'All caught up'}
+            tone={model.open.length ? 'accent' : undefined}
+          />
           {showStoreFilter ? (
-            <Tile label="Stores" value={shops.length} Icon={ShopOutlined} hint={`${model.stores.length} with orders`} />
+            <Tile label="Stores" value={shops.length} hint={`${model.stores.length} with orders`} />
           ) : (
-            <Tile label="Unread chats" value={unreadTotal} Icon={MessageOutlined} hint={unreadTotal ? 'Reply to customers' : 'All caught up'} />
+            <Tile label="Unread chats" value={unreadTotal} hint={unreadTotal ? 'Reply to customers' : 'All caught up'} />
           )}
           <Tile
             label="Active listings"
             value={stock.available}
-            Icon={AppstoreOutlined}
             hint={`${stock.outOfStock.length} out of stock · ${stock.total} total`}
             tone={stock.outOfStock.length ? 'warn' : undefined}
           />
         </div>
 
-        {/* Trend + status */}
         <div className="rq-dash-grid rq-dash-grid--2-1">
           <Card
             wide
             title="Sales trend"
-            sub={`Daily sales, ${scopeName.toLowerCase()}, last ${rangeLabel}. Hover a day for details.`}
+            sub={`Daily sales, ${scopeName.toLowerCase()}, last ${rangeLabel}`}
           >
             {s.count === 0 && series.every((d) => d.orders === 0) ? (
               <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No orders in this period" />
             ) : (
-              <TrendChart series={series} height={230} />
+              <TrendChart series={series} height={280} />
             )}
           </Card>
           <Card title="Order status" sub={`Orders by stage, last ${rangeLabel}`}>
@@ -378,7 +363,6 @@ const DashboardScreen = () => {
           </Card>
         </div>
 
-        {/* Fulfilment, timing, stores */}
         <div className="rq-dash-grid rq-dash-grid--3">
           <Card title="Fulfilment mix" sub="Share of orders by type">
             <SegmentBar parts={typeParts} />
@@ -391,7 +375,6 @@ const DashboardScreen = () => {
           </Card>
         </div>
 
-        {/* Products + stock */}
         <div className="rq-dash-grid rq-dash-grid--2-1">
           <Card title="Top items" sub={`Best sellers by quantity, last ${rangeLabel}`}>
             {model.items.length === 0 ? (
@@ -432,7 +415,7 @@ const DashboardScreen = () => {
                 {outOfStockRows.map((l) => (
                   <li key={l.id}>
                     <span className="rq-dash-stock-name">{l.name}</span>
-                    <Tag color="error">Out of stock</Tag>
+                    <span className="rq-dash-stock-flag">Out of stock</span>
                     {showStoreFilter && <span className="rq-dash-muted">{shopNames.get(l.shop_id) || ''}</span>}
                   </li>
                 ))}
@@ -444,7 +427,6 @@ const DashboardScreen = () => {
           </Card>
         </div>
 
-        {/* Recent orders */}
         <Card
           wide
           title="Recent orders"

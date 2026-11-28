@@ -34,6 +34,26 @@ When split out, the last two become API calls to the catalogue service; nothing 
 collector's source turns records into items through the normal loader.
 `node cli.js gaps` shows items and attribute fill per sub-category.
 
+## Reference prices
+
+Prices are kept **beside** items in `catalog.item_prices` (migration 7), never on them: a
+shop sets its own selling price on its listing, and a catalogue price is only a reference.
+Each row is one (item, `price_kind`, source) with the source's own `as_of` date.
+
+| `price_kind` | Meaning | Source examples |
+|---|---|---|
+| `mrp` | maximum retail price printed on the pack | Jan Aushadhi official list |
+| `ceiling_price` | regulated maximum price (medicines) | NPPA / DPCO notifications |
+| `reference_price` | market price for loose produce (not an MRP) | AGMARKNET mandi prices |
+
+- `catalog.item_prices_best` gives the price to show per (item, kind): newest `as_of`, then
+  most confident. The app reads it; `items_enriched` does not change.
+- Load: rows go in `seeds/prices/*.csv`, validated by `sources/prices/index.js`
+  (`node cli.js run prices`). Only sources listed in `PRICE_SOURCES` are accepted, each with a
+  licence and a confidence. A row that disappears from its file is deactivated.
+- No price rows are committed yet: no permitted, current price source has been loaded.
+  Retail websites are excluded by the collector rules in `scrapers/README.md`.
+
 ## Quick start
 
 The pipeline uses the app's database by default, so there is nothing to configure when the

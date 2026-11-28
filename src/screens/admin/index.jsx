@@ -57,7 +57,7 @@ const SECTIONS = [
     label: 'Platform configuration',
     short: 'Platform',
     icon: <ControlOutlined />,
-    description: 'Settings that apply across the whole platform.',
+    description: 'Fees, marketplace rules, feature switches and customer notices.',
   },
 ];
 

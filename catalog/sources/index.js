@@ -11,6 +11,7 @@ const SOURCES = {
   'off-india': () => require('./off-india'),
   'jan-aushadhi': () => require('./jan-aushadhi'),
   'curated-items': () => require('./curated-items'),
+  prices: () => require('./prices'),
 };
 
 // Sources shipped by collectors (catalog/scrapers/<name>), after the built-in ones: they

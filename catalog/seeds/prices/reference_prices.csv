@@ -1,0 +1,14 @@
+# Reference prices for catalogue items: one row per (item, price kind, source).
+# Load with: node cli.js run prices
+#
+# item_id     catalogue id (gtin:…, key:…, src:<source>:<record>) — must exist and be active
+# price_kind  mrp | ceiling_price | reference_price
+# amount      INR, positive, as published (no currency symbol, no commas)
+# pack_basis  what the amount buys, as the source states it (e.g. 10's, 1 kg)
+# source      one of the sources in sources/prices/index.js (PRICE_SOURCES)
+# source_url  https link to the published price list or page
+# as_of       YYYY-MM-DD: the date the price was published or observed
+#
+# No rows yet: no permitted, current price source has been loaded. Add rows only from
+# sources listed in PRICE_SOURCES, with the source's own published figure.
+item_id,price_kind,amount,pack_basis,source,source_url,as_of

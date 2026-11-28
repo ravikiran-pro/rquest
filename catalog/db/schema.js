@@ -518,6 +518,42 @@ DROP VIEW catalog.items_enriched;
 ${body}`;
     },
   },
+  {
+    version: 7,
+    name: 'reference prices: kept beside items, never on them',
+    sql: `
+-- A price for an item, from a named source and date. Prices are not item attributes: a shop
+-- sets its own selling price on its listing, and a catalogue price is only a reference (an
+-- MRP printed on the pack, a government ceiling price, a mandi market price). Several sources
+-- can price the same item; item_prices_best picks the one to show.
+CREATE TABLE catalog.item_prices (
+  item_id      text          NOT NULL REFERENCES catalog.items(id) DEFERRABLE INITIALLY DEFERRED,
+  -- mrp: printed maximum retail price on the pack; ceiling_price: regulated maximum (medicines);
+  -- reference_price: market price for loose produce, not an MRP
+  price_kind   text          NOT NULL CHECK (price_kind IN ('mrp', 'ceiling_price', 'reference_price')),
+  amount       numeric(12,2) NOT NULL CHECK (amount > 0),
+  currency     char(3)       NOT NULL DEFAULT 'INR' CHECK (currency = 'INR'),
+  -- what the amount buys, as the source states it (e.g. "10's", "1 kg")
+  pack_basis   text,
+  source       text          NOT NULL,
+  source_url   text,
+  -- the date the price was published or observed, not the date it was loaded
+  as_of        date          NOT NULL,
+  -- 0-100: how reliable the source is for this kind of price
+  confidence   smallint      NOT NULL DEFAULT 80 CHECK (confidence BETWEEN 0 AND 100),
+  ${TRACKING},
+  PRIMARY KEY (item_id, price_kind, source)
+);
+CREATE INDEX item_prices_source_idx ON catalog.item_prices (source);
+
+-- The price to show per (item, kind): newest as_of, then most confident
+CREATE VIEW catalog.item_prices_best AS
+SELECT DISTINCT ON (item_id, price_kind) item_id, price_kind, amount, pack_basis, source, source_url, as_of, confidence
+  FROM catalog.item_prices
+ WHERE is_active
+ ORDER BY item_id, price_kind, as_of DESC, confidence DESC, updated_at DESC;
+`,
+  },
 ];
 
 const REQUIRED_EXTENSIONS = ['btree_gist', 'pg_trgm', 'unaccent'];

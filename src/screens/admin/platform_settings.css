@@ -1,56 +1,142 @@
-/* Admin > Platform configuration. Colours come from theme.js (inline) and the matching
-   globals.css custom properties; this file only holds layout and breakpoints. */
+/* Admin > Platform configuration — Neighborhood Commerce tokens, quiet chrome. */
 
 .ps-root {
   min-width: 0;
+  font-family: var(--font-body, Inter, sans-serif);
+  color: var(--text-main, #1c1c19);
+}
+
+.ps-intro {
+  margin: 0 0 20px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-light, #575a65);
+}
+
+.ps-intro-meta {
+  color: var(--text-muted, #444650);
+}
+
+.ps-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .ps-card.ant-card {
   height: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--border-color, #ebe7e0);
+  background: var(--surface, #ffffff);
+  box-shadow: none;
 }
 
 .ps-card .ant-card-head {
-  min-height: 52px;
-  padding: 0 18px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border-color-light, #f1ede8);
+}
+
+.ps-card .ant-card-head-title {
+  font-family: var(--font-headline, 'Plus Jakarta Sans', sans-serif);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-main, #1c1c19);
+  padding: 14px 0;
 }
 
 .ps-card .ant-card-body {
-  padding: 16px 18px 6px;
+  padding: 20px 20px 8px;
 }
 
-.ps-card .ant-form-item {
-  margin-bottom: 18px;
+.ps-card .ps-field.ant-form-item {
+  margin-bottom: 20px;
 }
 
-.ps-card .ant-form-item-extra {
+.ps-card .ps-field .ant-form-item-label {
+  padding: 0 0 6px;
+}
+
+.ps-card .ps-field .ant-form-item-label > label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-main, #1c1c19);
+  height: auto;
+}
+
+.ps-card .ps-field .ant-form-item-extra {
   font-size: 12px;
   line-height: 1.45;
+  margin-top: 6px;
+  min-height: 0;
+  color: var(--text-light, #575a65);
+}
+
+.ps-card .ps-field .ant-form-item-explain {
+  font-size: 12px;
+  min-height: 0;
   margin-top: 4px;
 }
 
-.ps-card .ant-input-number,
-.ps-card .ant-input-number-group-wrapper {
+/* Same control height as theme Input (44). No prefix/suffix — value sits centered. */
+.ps-card .ps-input-number.ant-input-number {
   width: 100%;
+  height: 44px;
+  border-radius: var(--radius-lg, 12px);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Switch rows: label + helper on the left, switch on the right */
+.ps-card .ps-input-number .ant-input-number-input {
+  height: 42px;
+  padding: 0 12px;
+  line-height: 42px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ps-card .ps-input-text.ant-input {
+  width: 100%;
+  height: 44px;
+  border-radius: var(--radius-lg, 12px);
+  font-variant-numeric: tabular-nums;
+}
+
+.ps-card .ant-input-textarea textarea {
+  border-radius: var(--radius-lg, 12px);
+}
+
+/* Switch rows ---------------------------------------------------------- */
 .ps-switch-row {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 12px 0;
+  padding: 14px 0;
   border-top: 1px solid var(--border-color-light, #f1ede8);
 }
 
 .ps-switch-row:first-of-type {
   border-top: 0;
-  padding-top: 4px;
+  padding-top: 0;
 }
 
-.ps-switch-row .ps-switch-text {
+.ps-switch-text {
   min-width: 0;
   flex: 1;
+}
+
+.ps-switch-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-main, #1c1c19);
+}
+
+.ps-switch-help {
+  display: block;
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-light, #575a65);
 }
 
 .ps-switch-row .ant-switch {
@@ -58,28 +144,57 @@
   margin-top: 2px;
 }
 
-/* 44px tap target around the switch without changing its look */
-.ps-switch-hit {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 52px;
-  min-height: 40px;
-  margin: -8px -4px -8px 0;
-}
-
+/* Fee preview — the one moment on this screen -------------------------- */
 .ps-preview {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 4px 12px;
-  font-size: 12px;
-  border-radius: 8px;
-  padding: 10px 12px;
-  margin: 2px 0 16px;
+  gap: 6px 16px;
+  align-items: baseline;
+  margin: 0 0 20px;
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--surface-container-low, #f7f3ee);
+  border: 1px solid var(--border-color, #ebe7e0);
+  font-size: 13px;
+  color: var(--text-muted, #444650);
 }
 
-/* Save bar: fixed to the bottom of the viewport while there are unsaved changes */
+.ps-preview-caption {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--text-light, #575a65);
+  margin-bottom: 4px;
+}
+
+.ps-preview-total-label {
+  font-weight: 500;
+  color: var(--text-main, #1c1c19);
+}
+
+.ps-preview-total {
+  font-family: var(--font-headline, 'Plus Jakarta Sans', sans-serif);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--primary, #0b2d6b);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.ps-preview-amt {
+  text-align: right;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Maintenance notice --------------------------------------------------- */
+.ps-alert {
+  margin-bottom: 16px;
+  border-radius: 8px;
+}
+
+/* Save bar ------------------------------------------------------------- */
 .ps-actionbar {
   position: fixed;
   left: 16px;
@@ -94,11 +209,16 @@
   gap: 12px;
   padding: 12px 16px;
   border-radius: 12px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-color, #ebe7e0);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
 }
 
 .ps-actionbar-status {
   min-width: 0;
   font-size: 13px;
+  font-weight: 500;
+  color: var(--text-main, #1c1c19);
 }
 
 .ps-actionbar-buttons {
@@ -111,15 +231,17 @@
   min-height: 40px;
 }
 
-/* Desktop widths where the floating chat button (bottom-right, 58px) overlaps the bar's end */
 @media (min-width: 992px) and (max-width: 1299px) {
   .ps-actionbar {
     margin-right: 64px;
   }
 }
 
-/* Phones and tablets: sit on top of the fixed 60px bottom navigation */
 @media (max-width: 991px) {
+  .ps-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .ps-actionbar {
     bottom: calc(60px + 8px);
   }
@@ -127,18 +249,22 @@
 
 @media (max-width: 767px) {
   .ps-card .ant-card-head {
-    padding: 0 14px;
+    padding: 0 16px;
   }
 
   .ps-card .ant-card-body {
-    padding: 14px 14px 4px;
+    padding: 16px 16px 4px;
+  }
+
+  .ps-preview-total {
+    font-size: 20px;
   }
 
   .ps-actionbar {
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
-    padding: 10px 12px;
+    padding: 12px;
   }
 
   .ps-actionbar-buttons .ant-btn {

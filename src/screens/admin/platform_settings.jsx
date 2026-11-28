@@ -1,10 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Button, Card, Col, Form, Input, InputNumber, Row, Skeleton, Switch, Typography, message } from 'antd';
+import { Alert, Button, Card, Form, Input, InputNumber, Skeleton, Switch, message } from 'antd';
 import { apiConfig, netWorkCall } from '../../app/utils';
-import { colors, radii } from '../../app/styles/theme';
 import './platform_settings.css';
-
-const { Text, Paragraph } = Typography;
 
 // Field metadata for the form. Server rules live in src/api/services/platformSettings.js;
 // the min/max here only give instant feedback, the API stays the source of truth.
@@ -297,12 +294,8 @@ const PlatformSettings = () => {
       return (
         <div className="ps-switch-row" key={field.name}>
           <div className="ps-switch-text">
-            <Text strong style={{ color: colors.textMain }}>
-              {field.label}
-            </Text>
-            <Paragraph type="secondary" style={{ margin: '2px 0 0', fontSize: 12, lineHeight: 1.45 }}>
-              {field.help}
-            </Paragraph>
+            <span className="ps-switch-label">{field.label}</span>
+            <span className="ps-switch-help">{field.help}</span>
           </div>
           <Form.Item name={field.name} valuePropName="checked" noStyle>
             <Switch aria-label={field.label} />
@@ -324,32 +317,38 @@ const PlatformSettings = () => {
       });
     }
 
+    // Match listing forms (AddProductModal): unit in the label, plain InputNumber full-width.
+    // Avoid InputNumber prefix/suffix — they sit off-center when height is customized.
     let control;
+    let label = field.label;
     if (field.kind === 'money') {
+      label = `${field.label} (₹)`;
       control = (
         <InputNumber
-          prefix="₹"
           min={field.min}
           max={field.max}
           precision={2}
           step={1}
           inputMode="decimal"
           controls={false}
+          placeholder="0.00"
           aria-label={field.label}
-          style={{ width: '100%', minHeight: 40 }}
+          className="ps-input-number"
         />
       );
     } else if (field.kind === 'number') {
+      label = field.suffix ? `${field.label} (${field.suffix})` : field.label;
       control = (
         <InputNumber
-          suffix={field.suffix}
           min={field.min}
           max={field.max}
           precision={1}
           step={1}
           inputMode="decimal"
+          controls={false}
+          placeholder="0"
           aria-label={field.label}
-          style={{ width: '100%', minHeight: 40 }}
+          className="ps-input-number"
         />
       );
     } else if (field.kind === 'text') {
@@ -368,13 +367,20 @@ const PlatformSettings = () => {
           maxLength={field.maxLength}
           placeholder={field.placeholder}
           aria-label={field.label}
-          style={{ minHeight: 40 }}
+          className="ps-input-text"
         />
       );
     }
 
     return (
-      <Form.Item key={field.name} name={field.name} label={field.label} rules={rules} extra={field.help}>
+      <Form.Item
+        key={field.name}
+        name={field.name}
+        label={label}
+        rules={rules}
+        extra={field.help}
+        className="ps-field"
+      >
         {control}
       </Form.Item>
     );
@@ -384,17 +390,15 @@ const PlatformSettings = () => {
 
   if (loading && !saved) {
     return (
-      <div className="ps-root" style={{ paddingBottom: 24 }}>
+      <div className="ps-root">
         <Skeleton active paragraph={{ rows: 1 }} title={{ width: 260 }} />
-        <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+        <div className="ps-grid" style={{ marginTop: 16 }}>
           {[0, 1, 2, 3].map((i) => (
-            <Col xs={24} md={12} key={i}>
-              <Card className="ps-card">
-                <Skeleton active paragraph={{ rows: 4 }} />
-              </Card>
-            </Col>
+            <Card className="ps-card" key={i}>
+              <Skeleton active paragraph={{ rows: 4 }} />
+            </Card>
           ))}
-        </Row>
+        </div>
       </div>
     );
   }
@@ -405,10 +409,11 @@ const PlatformSettings = () => {
         <Alert
           type="error"
           showIcon
+          className="ps-alert"
           message="Could not load platform configuration"
           description={loadError}
           action={
-            <Button size="middle" onClick={load} style={{ minHeight: 40 }}>
+            <Button size="middle" onClick={load}>
               Retry
             </Button>
           }
@@ -419,20 +424,19 @@ const PlatformSettings = () => {
 
   return (
     <div className="ps-root" style={{ paddingBottom: 110 }}>
-      <div style={{ marginBottom: 16 }}>
-        <Text type="secondary" style={{ fontSize: 13 }}>
-          Fees, marketplace rules, feature switches and customer notices. Changes apply to new requests right away.
-          {meta?.updated_at ? ` Last saved ${new Date(meta.updated_at).toLocaleString('en-IN')}.` : ''}
-        </Text>
-      </div>
+      {meta?.updated_at ? (
+        <p className="ps-intro">
+          Last saved {new Date(meta.updated_at).toLocaleString('en-IN')}
+        </p>
+      ) : null}
 
       {draft?.maintenance_mode && (
         <Alert
           type="warning"
           showIcon
+          className="ps-alert"
           message="Maintenance mode is on"
-          description="Customers cannot place orders, request quotes or sign up shops right now."
-          style={{ marginBottom: 16, borderRadius: radii.md }}
+          description="Customers cannot place orders, request quotes or sign up shops right now"
         />
       )}
 
@@ -443,52 +447,38 @@ const PlatformSettings = () => {
         onValuesChange={handleValuesChange}
         disabled={saving}
       >
-        <Row gutter={[16, 16]}>
+        <div className="ps-grid">
           {GROUPS.map((group) => (
-            <Col xs={24} md={12} key={group.key}>
-              <Card className="ps-card" title={group.title} style={{ borderRadius: radii.lg }}>
-                {group.key === 'fees' && preview && (
-                  <div
-                    className="ps-preview"
-                    style={{ background: colors.surfaceContainerLow, color: colors.textMuted }}
-                    aria-live="polite"
-                  >
-                    <span>Example: {formatRupee(PREVIEW_ITEMS)} delivery order</span>
-                    <span style={{ textAlign: 'right' }}>Total {formatRupee(preview.total)}</span>
-                    <span>Platform fee</span>
-                    <span style={{ textAlign: 'right' }}>{formatRupee(preview.platform)}</span>
-                    <span>Delivery fee</span>
-                    <span style={{ textAlign: 'right' }}>{formatRupee(preview.delivery)}</span>
+            <Card className="ps-card" title={group.title} key={group.key}>
+              {group.key === 'fees' && preview && (
+                <div className="ps-preview" aria-live="polite">
+                  <div className="ps-preview-caption">
+                    Example · {formatRupee(PREVIEW_ITEMS)} delivery order
                   </div>
-                )}
-                {group.fields.map(renderField)}
-              </Card>
-            </Col>
+                  <span className="ps-preview-total-label">Customer pays</span>
+                  <span className="ps-preview-total">{formatRupee(preview.total)}</span>
+                  <span>Platform fee</span>
+                  <span className="ps-preview-amt">{formatRupee(preview.platform)}</span>
+                  <span>Delivery fee</span>
+                  <span className="ps-preview-amt">{formatRupee(preview.delivery)}</span>
+                </div>
+              )}
+              {group.fields.map(renderField)}
+            </Card>
           ))}
-        </Row>
+        </div>
       </Form>
 
       {(dirty || saving) && (
-        <div
-          className="ps-actionbar"
-          role="region"
-          aria-label="Save platform settings"
-          style={{
-            background: colors.surface,
-            border: `1px solid ${colors.border}`,
-            boxShadow: '0 -4px 16px rgba(0, 0, 0, 0.06)',
-          }}
-        >
+        <div className="ps-actionbar" role="region" aria-label="Save platform settings">
           <div className="ps-actionbar-status">
-            <Text strong style={{ color: colors.textMain }}>
-              {changedKeys.length} unsaved {changedKeys.length === 1 ? 'change' : 'changes'}
-            </Text>
+            {changedKeys.length} unsaved {changedKeys.length === 1 ? 'change' : 'changes'}
           </div>
           <div className="ps-actionbar-buttons">
-            <Button onClick={handleReset} disabled={saving} style={{ minHeight: 40 }}>
+            <Button onClick={handleReset} disabled={saving}>
               Reset changes
             </Button>
-            <Button type="primary" onClick={handleSave} loading={saving} style={{ minHeight: 40 }}>
+            <Button type="primary" onClick={handleSave} loading={saving}>
               Save changes
             </Button>
           </div>

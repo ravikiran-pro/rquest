@@ -2,8 +2,6 @@
 
 > "Connect Everywhere Everything" — a web platform that connects physical retail merchants with nearby local customers, built as a single full-stack monorepo.
 
-![Rquest design](designs/Main.png)
-
 ## What it does
 
 - **Proximity search & store discovery** — customers search for goods and shops within a geographic radius using live GPS coordinates and geospatial queries (PostgreSQL `earthdistance` + `cube`).

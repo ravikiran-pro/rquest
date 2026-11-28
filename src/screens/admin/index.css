@@ -22,24 +22,24 @@
 .admin-console .admin-console-title.ant-typography {
   margin: 0;
   font-family: var(--font-headline, 'Plus Jakarta Sans', sans-serif);
-  font-size: 26px;
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0;
   color: var(--text-main, #1c1c19);
 }
 
 .admin-console .admin-role-tag {
   margin: 0;
-  padding: 2px 10px;
-  border-radius: 9999px;
-  font-weight: 700;
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  background: var(--primary-light, #e6f0ff);
-  color: var(--primary, #0b2d6b);
-  border-color: rgba(11, 45, 107, 0.2);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  background: var(--surface-container-low, #f7f3ee);
+  color: var(--text-muted, #444650);
+  border-color: var(--border-color, #ebe7e0);
 }
 
 .admin-console-subtitle.ant-typography {
@@ -51,9 +51,9 @@
 }
 
 .admin-console .admin-console-card {
-  border-radius: 16px;
+  border-radius: 12px;
   border: 1px solid var(--border-color, #ebe7e0);
-  box-shadow: 0 2px 8px rgba(11, 45, 107, 0.03);
+  box-shadow: none;
   background: var(--surface, #ffffff);
 }
 
@@ -78,7 +78,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-weight: 600;
+  font-weight: 500;
   font-family: var(--font-headline, 'Plus Jakarta Sans', sans-serif);
 }
 
