@@ -4,6 +4,7 @@
  * sub-category's catalog_nodes or a descendant of one, or when its attributes.shop_type equals
  * the sub-category key. Rows added by hand (source <> 'rule') are kept.
  *
+ * Links with source 'review' are human decisions and are kept; rule links never override them.
  * Needed when the catalogue is loaded after the app migration ran (the migration only
  * backfills when the catalog schema already exists). Safe to run any number of times.
  */
@@ -41,6 +42,18 @@ async function rebuildCatalogSubCategoryLinks(sequelize, { transaction } = {}) {
        JOIN catalog.items i ON i.attributes->>substr(r.node, 6) = 'true'
       WHERE r.node LIKE 'attr:%'
      ON CONFLICT (catalog_item_id, sub_category_id) DO NOTHING`,
+    { transaction }
+  );
+  // A reviewed item keeps its reviewed links (source 'review') over the rule's; a rejected item
+  // is not linked at all
+  await sequelize.query(
+    `DELETE FROM catalog_item_sub_categories WHERE source = 'rule'
+       AND catalog_item_id IN (SELECT catalog_item_id FROM catalog_item_sub_categories WHERE source = 'review')`,
+    { transaction }
+  );
+  await sequelize.query(
+    `DELETE FROM catalog_item_sub_categories c USING catalog.items i
+      WHERE i.id = c.catalog_item_id AND i.status = 'rejected'`,
     { transaction }
   );
   const [row] = await sequelize.query('SELECT count(*)::int AS n FROM catalog_item_sub_categories', {
