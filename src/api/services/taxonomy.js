@@ -75,7 +75,7 @@ const validateTaxonomy = () => {
       problems.push(err.message);
     }
     (s.catalog_nodes || []).forEach((n) => {
-      if (!/^(ondc|shopify|service|shop_type):\S+$/.test(n)) problems.push(`${s.key}: bad catalog node ${n}`);
+      if (!/^(ondc|shopify|service|shop_type|attr):\S+$/.test(n)) problems.push(`${s.key}: bad catalog node ${n}`);
     });
     (s.aliases || []).forEach((a) => {
       const k = normalizeName(a);

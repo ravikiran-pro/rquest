@@ -32,6 +32,14 @@ async function rebuildCatalogSubCategoryLinks(sequelize, { transaction } = {}) {
      SELECT DISTINCT i.id, s.id, 'rule' FROM sub_categories s
        JOIN catalog.items i ON i.attributes->>'shop_type' = s.key
       WHERE s.key IS NOT NULL
+     UNION
+     -- attr:<name> in catalog_nodes: items whose attribute <name> is true (e.g. organic goods)
+     SELECT DISTINCT i.id, s.id, 'rule' FROM sub_categories s
+       CROSS JOIN LATERAL jsonb_array_elements_text(
+         CASE WHEN jsonb_typeof(s.catalog_nodes) = 'array' THEN s.catalog_nodes ELSE '[]'::jsonb END
+       ) AS r(node)
+       JOIN catalog.items i ON i.attributes->>substr(r.node, 6) = 'true'
+      WHERE r.node LIKE 'attr:%'
      ON CONFLICT (catalog_item_id, sub_category_id) DO NOTHING`,
     { transaction }
   );

@@ -193,7 +193,7 @@ const SUB_CATEGORIES = [
     description: 'Large self-service grocery and household store',
     template: 'grocery', listing_type: 'product',
     keywords: ['supermarket', 'hypermarket', 'mart', 'superstore'],
-    catalog_nodes: ['ondc:RET10'], ondc: ['RET10'], osm: ['shop=supermarket'],
+    catalog_nodes: ['ondc:RET10-1003', 'ondc:RET10-1004', 'ondc:RET10-1005', 'ondc:RET10-1006', 'ondc:RET10-1007', 'ondc:RET10-1008', 'ondc:RET10-1016', 'ondc:RET10-1017', 'ondc:RET10-1018', 'ondc:RET10-1019', 'ondc:RET10-101A', 'ondc:RET10-101B', 'ondc:RET10-101C', 'ondc:RET10-101D', 'ondc:RET10-101E', 'ondc:RET10-101F', 'ondc:RET10-1020', 'ondc:RET10-1021', 'ondc:RET10-1022', 'ondc:RET10-1026', 'ondc:RET10-1029', 'ondc:RET10-102A', 'ondc:RET10-102B', 'ondc:RET10-102C', 'ondc:RET10-102D', 'ondc:RET10-102E', 'ondc:RET10-102F', 'ondc:RET10-1030', 'ondc:RET10-1031', 'ondc:RET10-1032', 'ondc:RET10-1033', 'ondc:RET10-1034', 'ondc:RET10-1035', 'ondc:RET10-1036', 'ondc:RET10-1037', 'ondc:RET10-1038', 'ondc:RET10-1039', 'ondc:RET10-103A', 'ondc:RET10-103B', 'ondc:RET10-103D', 'ondc:RET10-1040', 'ondc:RET10-1041', 'ondc:RET10-1042', 'ondc:RET10-1043', 'ondc:RET10-1044', 'ondc:RET10-1045', 'ondc:RET10-1046', 'ondc:RET10-1047', 'ondc:RET10-1048', 'ondc:RET10-1049', 'ondc:RET10-104A', 'ondc:RET10-104B'], ondc: ['RET10'], osm: ['shop=supermarket'],
   },
   {
     key: 'fruits_vegetables', category: 'food_groceries', name: 'Fruits & Vegetables',
@@ -242,7 +242,7 @@ const SUB_CATEGORIES = [
     description: 'Organic staples, millets, cold-pressed oils and health foods',
     template: 'grocery', listing_type: 'product',
     keywords: ['organic', 'millet', 'health food', 'natural food', 'cold pressed'],
-    catalog_nodes: ['ondc:RET10'], ondc: ['RET10'], osm: ['shop=health_food'],
+    catalog_nodes: ['attr:organic'], ondc: ['RET10'], osm: ['shop=health_food'],
   },
   {
     key: 'flour_mill', category: 'food_groceries', name: 'Flour Mill (Chakki)',
@@ -322,7 +322,7 @@ const SUB_CATEGORIES = [
     key: 'food_others', category: 'food_groceries', name: 'Other Food Shop',
     description: 'Any other food or grocery business',
     template: 'grocery', listing_type: 'product',
-    keywords: [], catalog_nodes: ['ondc:RET10'], ondc: ['RET10'], is_fallback: true,
+    keywords: [], catalog_nodes: [], ondc: ['RET10'], is_fallback: true,
   },
 
   // ── Health & Wellness ───────────────────────────────────────────────────────────────
@@ -698,7 +698,7 @@ const SUB_CATEGORIES = [
     description: 'Everything stores, ₹99 shops and household variety items',
     template: 'general', listing_type: 'product',
     keywords: ['variety', 'discount store', 'fancy', '99 store', 'department store', 'everything store'],
-    catalog_nodes: ['ondc:RET16', 'ondc:RET10'], ondc: ['RET16', 'RET10'], osm: ['shop=variety_store', 'shop=department_store'],
+    catalog_nodes: ['ondc:RET16'], ondc: ['RET16', 'RET10'], osm: ['shop=variety_store', 'shop=department_store'],
     aliases: ['Department Stores, Sporting Goods', 'General', 'Merchants (Retail)'],
   },
   {
@@ -1128,7 +1128,7 @@ const SUB_CATEGORIES = [
       { key: 'gst_invoice', label: 'GST Invoice Available', type: 'boolean', defaultValue: true, filterable: true },
     ],
     keywords: ['wholesale', 'wholesaler', 'distributor', 'dealer', 'stockist', 'bulk', 'agency', 'supplier'],
-    catalog_nodes: ['ondc:RET10', 'ondc:RET1B'], ondc: [], osm: ['shop=wholesale'],
+    catalog_nodes: ['ondc:RET1B'], ondc: [], osm: ['shop=wholesale'],
     aliases: ['Wholesale', 'Distribution, Import/Export', 'Manufacturing, Wholesale, Distribution'],
   },
   {
