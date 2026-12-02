@@ -563,6 +563,56 @@ button.toggle-option-card:focus-visible {
   display: none;
 }
 
+.onb-group-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--surface);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.onb-group-tab.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.onb-group-tab:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.onb-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: var(--font-weight-bold);
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.onb-group-tab.is-active .onb-tab-badge {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
 @media (max-width: 575px) {
   .onb-group-tabs {
     display: flex;
@@ -577,27 +627,6 @@ button.toggle-option-card:focus-visible {
 
   .onb-group-tabs::-webkit-scrollbar {
     display: none;
-  }
-
-  .onb-group-tab {
-    flex: 0 0 auto;
-    scroll-snap-align: start;
-    min-height: 44px;
-    padding: 0 14px;
-    border-radius: 999px;
-    border: 1px solid var(--border-color);
-    background: var(--surface);
-    color: var(--text-main);
-    font: inherit;
-    font-size: 13px;
-    font-weight: var(--font-weight-semibold);
-    white-space: nowrap;
-    cursor: pointer;
-  }
-
-  .onb-group-tab:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
   }
 }
 
@@ -783,6 +812,160 @@ button.toggle-option-card:focus-visible {
   font-size: 13px;
   font-weight: var(--font-weight-semibold);
   color: var(--text-main);
+}
+
+/* ---------- Mobile compact trigger + bottom-sheet picker ---------- */
+.onb-mobile-picker-card {
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--surface-container-low);
+}
+
+.onb-mobile-picker-card.has-picks {
+  background: var(--surface);
+}
+
+.onb-mobile-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.onb-mobile-picker-btn.ant-btn {
+  min-height: 40px;
+  border-radius: var(--radius-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.onb-mobile-picker-tags .onb-pick-tags {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  margin-top: 10px;
+  padding-bottom: 0;
+}
+
+.onb-mobile-picker-empty {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px 14px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px dashed var(--border-color-dark);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+  text-align: left;
+  cursor: pointer;
+}
+
+.onb-mobile-picker-empty:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.onb-picker-drawer .ant-drawer-content {
+  border-radius: 20px 20px 0 0;
+  overflow: hidden;
+}
+
+.onb-picker-drawer .ant-drawer-header {
+  border-bottom: 1px solid var(--border-color-light);
+  padding: 14px 16px;
+}
+
+.onb-picker-drawer .ant-drawer-title {
+  font-family: var(--font-headline);
+  font-weight: var(--font-weight-bold);
+  font-size: 16px;
+  color: var(--text-main);
+}
+
+.onb-drawer-top {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--surface);
+  padding: 12px 0 10px;
+  border-bottom: 1px solid var(--border-color-light);
+}
+
+.onb-drawer-top .onb-picker-search {
+  margin-bottom: 10px;
+}
+
+.onb-drawer-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  margin: 0 -16px;
+  padding: 2px 16px 4px;
+  scrollbar-width: none;
+}
+
+.onb-drawer-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.onb-drawer-content {
+  padding-top: 14px;
+}
+
+.onb-drawer-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.onb-drawer-group-head .onb-group-title {
+  margin-bottom: 0;
+}
+
+.onb-drawer-group-count {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.onb-drawer-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.onb-drawer-footer .onb-pick-tags {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-top: 0;
+  padding-bottom: 2px;
+}
+
+.onb-drawer-footer .onb-pick-tags > * {
+  flex: 0 0 auto;
+}
+
+.onb-drawer-footer .onb-pick-empty,
+.onb-drawer-footer .onb-pick-limit {
+  margin-top: 0;
+}
+
+.onb-drawer-done.ant-btn {
+  margin-top: 4px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  font-weight: var(--font-weight-bold);
+  box-shadow: var(--shadow-primary);
 }
 
 /* ---------- Location step ---------- */
