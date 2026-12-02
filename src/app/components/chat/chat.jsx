@@ -11,7 +11,6 @@ import {
   SendOutlined,
   FilterOutlined,
   PaperClipOutlined,
-  PlusOutlined,
 } from '@ant-design/icons';
 import ChatIcon from '../common/ChatIcon';
 import { Dropdown, Select, Input, message, Tooltip } from 'antd';
@@ -36,7 +35,6 @@ import { config } from '../../utils/config';
 import { colors } from '../../styles';
 import ChatAttachmentPreview from './ChatAttachmentPreview';
 import ChatMessageItem from './ChatMessageItem';
-import NewChatModal from './NewChatModal';
 
 const AVATAR_PALETTE = [
   colors.primary, // Maritime Navy (#0B2D6B)
@@ -135,7 +133,6 @@ function ChatApp() {
   const [browsingShop, setBrowsingShop] = useState(null);
 
   const [pendingAttachments, setPendingAttachments] = useState([]);
-  const [showNewChatModal, setShowNewChatModal] = useState(false);
 
   const isMountedRef = useRef(true);
   const typingTimeoutRef = useRef(null);
@@ -1128,29 +1125,17 @@ function ChatApp() {
                   </div>
                   <span className="rquest-sidebar-title">Messages</span>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                {isMobileView && (
                   <button
                     type="button"
-                    className="rquest-sidebar-compose-btn"
-                    onClick={() => setShowNewChatModal(true)}
-                    title="Start new conversation"
-                    aria-label="Start new conversation"
+                    className="rquest-header-btn rquest-header-close-btn"
+                    onClick={handleChatClose}
+                    title="Close Chat"
+                    aria-label="Close Chat"
                   >
-                    <PlusOutlined style={{ fontSize: 11 }} />
-                    <span>New</span>
+                    <CloseOutlined />
                   </button>
-                  {/* Close Button on Sidebar for mobile view */}
-                  {isMobileView && (
-                    <button
-                      type="button"
-                      className="rquest-header-btn rquest-header-close-btn"
-                      onClick={handleChatClose}
-                      title="Close Chat"
-                    >
-                      <CloseOutlined />
-                    </button>
-                  )}
-                </div>
+                )}
               </div>
 
               {/* Segmented Filter Pills */}
@@ -1237,17 +1222,18 @@ function ChatApp() {
                         ? 'No unread messages'
                         : 'No conversations yet'}
                     </div>
-                    <div className="rquest-chat-empty-state-desc" style={{ marginBottom: 12 }}>
+                    <div className="rquest-chat-empty-state-desc">
                       {activeFilter === 'archived'
                         ? 'Archived messages will appear here.'
-                        : 'Messages with store owners will appear here.'}
+                        : activeFilter === 'unread'
+                        ? 'You are all caught up.'
+                        : 'Message a store from its page, your cart, or an order.'}
                     </div>
                     {browsingShop && activeFilter === 'all' && (
                       <button
                         type="button"
-                        className="rquest-chat-start-btn"
+                        className="rquest-chat-start-btn rquest-chat-start-btn--compact"
                         onClick={() => handleStartChatWithShop(browsingShop)}
-                        style={{ fontSize: 12, height: 36, padding: '0 12px' }}
                       >
                         <ChatIcon /> Chat with {browsingShop.shop_name}
                       </button>
@@ -1652,41 +1638,13 @@ function ChatApp() {
                   <CloseOutlined />
                 </button>
 
-                <ChatIcon
-                  style={{ fontSize: 44, color: colors.primary, marginBottom: 14 }}
-                />
-                <div
-                  style={{
-                    fontFamily: "var(--font-headline, 'Plus Jakarta Sans', sans-serif)",
-                    fontSize: 18,
-                    fontWeight: 700,
-                    color: 'var(--text-main, #1c1c19)',
-                    marginBottom: 6,
-                    letterSpacing: '-0.02em',
-                  }}
-                >
+                <ChatIcon className="rquest-chat-welcome-icon" />
+                <div className="rquest-chat-welcome-title">
                   Direct Store Messages
                 </div>
-                <div
-                  style={{
-                    fontFamily: "var(--font-body, 'Inter', sans-serif)",
-                    fontSize: 13,
-                    color: 'var(--text-muted, #444650)',
-                    maxWidth: 300,
-                    lineHeight: 1.5,
-                  }}
-                >
-                  Select an active conversation on the left, or start a new chat with any store on Rquest.
+                <div className="rquest-chat-welcome-desc">
+                  Select a conversation on the left. To message a store, open it from Explore, your cart, or an order.
                 </div>
-
-                <button
-                  type="button"
-                  className="rquest-chat-start-btn"
-                  style={{ marginTop: 16, maxWidth: 260 }}
-                  onClick={() => setShowNewChatModal(true)}
-                >
-                  <PlusOutlined /> Start a New Conversation
-                </button>
 
                 {browsingShop && (
                   <div className="rquest-chat-current-store-card">
@@ -1709,35 +1667,6 @@ function ChatApp() {
           </div>
         </MainContainer>
       </div>
-
-      {/* Start New Conversation Modal */}
-      <NewChatModal
-        visible={showNewChatModal}
-        onClose={() => setShowNewChatModal(false)}
-        onStartChat={(partnerId, shopId, metadata) => {
-          setSelectedChat(partnerId);
-          setUserMenu((prev) => ({
-            ...prev,
-            [partnerId]: prev[partnerId] || [],
-          }));
-          if (metadata?.shop_name) {
-            setBrowsingShop((prev) => prev || { id: shopId, shop_name: metadata.shop_name, owner_id: partnerId });
-          }
-        }}
-        shops={allShops}
-        recentUsers={Object.keys(userMenu).map((uid) => {
-          const thread = userMenu[uid] || [];
-          const last = thread[thread.length - 1];
-          return {
-            id: uid,
-            displayName: last?.displayName || last?.username || 'User',
-            username: last?.username,
-            shop_id: last?.shop_id,
-            shop_name: last?.shop_name,
-          };
-        })}
-        userRole={user_data?.role || 'customer'}
-      />
     </div>
   );
 }
