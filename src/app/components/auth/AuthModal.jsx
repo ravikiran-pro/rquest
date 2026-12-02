@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
-import { Modal, Input, Button, message, Tooltip } from 'antd';
+import { Modal, Input, Button, Tooltip } from 'antd';
 import {
   ArrowLeftOutlined,
   EditOutlined,
@@ -13,7 +13,18 @@ import {
   MobileOutlined,
   DownOutlined,
 } from '@ant-design/icons';
-import { apiConfig, netWorkCall, storageKeys, SOCKET, USER_ROLES } from '../../utils';
+import {
+  apiConfig,
+  netWorkCall,
+  storageKeys,
+  SOCKET,
+  USER_ROLES,
+  clearAuthLoader,
+  showAuthLoader,
+  showAuthSuccess,
+  showAuthError,
+  showAuthInfo,
+} from '../../utils';
 import { useGlobalStore, subscribeToPushNotifications, requestPushPermission } from '../../services';
 import { AppIcon } from '../assets';
 import { WhatsAppIcon, AuthSocialButtons } from '../../../screens/login/AuthShared';
@@ -46,8 +57,9 @@ export const AuthModal = ({
   const [regMobile, setRegMobile] = useState('');
   const [regPassword, setRegPassword] = useState('');
 
-  // Refs for 6-digit OTP inputs
+  // Refs for 6-digit OTP inputs + in-flight guard
   const otpInputRefs = useRef([]);
+  const authInFlightRef = useRef(false);
 
   useEffect(() => {
     if (open) {
@@ -60,8 +72,12 @@ export const AuthModal = ({
       setRegPassword('');
       setOtpDigits(['', '', '', '', '', '']);
       setResendCooldown(0);
+      authInFlightRef.current = false;
+      clearAuthLoader();
     }
   }, [open, initialMode]);
+
+  useEffect(() => () => clearAuthLoader(), []);
 
   // Resend Countdown Timer
   useEffect(() => {
@@ -94,7 +110,7 @@ export const AuthModal = ({
             const clean = content.code.replace(/\D/g, '').slice(0, 6);
             if (clean) {
               setOtpDigits(clean.split(''));
-              message.success('SMS OTP auto-detected!');
+              showAuthSuccess('SMS OTP auto-detected!');
             }
           }
         })
@@ -134,7 +150,7 @@ export const AuthModal = ({
   const handleRequestOtp = async (channel = 'sms') => {
     const cleanPhone = phoneNumber.replace(/\D/g, '');
     if (!cleanPhone || cleanPhone.length < 10) {
-      message.error('Please enter a valid 10-digit mobile number');
+      showAuthError('Please enter a valid 10-digit mobile number');
       return;
     }
 
@@ -143,8 +159,11 @@ export const AuthModal = ({
       return;
     }
 
+    if (authInFlightRef.current) return;
+    authInFlightRef.current = true;
     setLoading(true);
     setChannelLoading(channel);
+    clearAuthLoader();
     try {
       const res = await netWorkCall(
         apiConfig.otp_request || 'user/otp/request',
@@ -164,26 +183,27 @@ export const AuthModal = ({
           const digits = String(res.devCode).trim().split('').slice(0, 6);
           setOtpDigits(digits);
           if (res.delivered) {
-            message.success(
+            showAuthSuccess(
               `OTP sent to ${formattedDisplayPhone()} via ${channel.toUpperCase()} & autofilled!`
             );
           } else {
-            message.info(`OTP (${res.devCode}) generated & autofilled!`);
+            showAuthInfo(`OTP (${res.devCode}) generated & autofilled!`);
           }
         } else {
-          message.success(
+          showAuthSuccess(
             `OTP sent to ${formattedDisplayPhone()} via ${channel.toUpperCase()}`
           );
         }
       } else {
-        message.error(res?.message || 'Failed to send OTP. Please try again.');
+        showAuthError(res?.message || 'Failed to send OTP. Please try again.');
       }
     } catch {
       setActiveChannel(channel);
       setStep('otp');
       setResendCooldown(30);
-      message.success(`OTP requested for ${formattedDisplayPhone()}`);
+      showAuthSuccess(`OTP requested for ${formattedDisplayPhone()}`);
     } finally {
+      authInFlightRef.current = false;
       setLoading(false);
       setChannelLoading(null);
     }
@@ -197,10 +217,14 @@ export const AuthModal = ({
   // Password Login Handler
   const handlePasswordLogin = async () => {
     if (!password) {
-      message.error('Please enter your account password');
+      showAuthError('Please enter your account password');
       return;
     }
+    if (authInFlightRef.current) return;
+    authInFlightRef.current = true;
     setLoading(true);
+    setChannelLoading(null);
+    clearAuthLoader();
     try {
       const cleanPhone = phoneNumber.replace(/\D/g, '');
       const body = JSON.stringify({
@@ -210,15 +234,16 @@ export const AuthModal = ({
       });
       const res = await netWorkCall(apiConfig.login, 'POST', body);
       if (res && res.success === true) {
-        message.success('Welcome back to Rquest!');
+        showAuthSuccess('Welcome back to Rquest!');
         completeSession(res);
       } else {
-        message.error(res?.message || 'Login failed. Please verify credentials.');
+        showAuthError(res?.message || 'Login failed. Please verify credentials.');
       }
     } catch (err) {
       console.error('Password login error:', err);
-      message.error('An error occurred during login.');
+      showAuthError('An error occurred during login.');
     } finally {
+      authInFlightRef.current = false;
       setLoading(false);
     }
   };
@@ -227,11 +252,14 @@ export const AuthModal = ({
   const handleVerifyOtp = async () => {
     const code = otpDigits.join('').trim();
     if (code.length < 4) {
-      message.error('Please enter the verification code');
+      showAuthError('Please enter the verification code');
       return;
     }
 
+    if (authInFlightRef.current) return;
+    authInFlightRef.current = true;
     setLoading(true);
+    clearAuthLoader();
     try {
       const cleanPhone = phoneNumber.replace(/\D/g, '');
       const body = JSON.stringify({
@@ -242,15 +270,16 @@ export const AuthModal = ({
       });
       const res = await netWorkCall(apiConfig.login, 'POST', body);
       if (res && res.success === true) {
-        message.success('Verified successfully! Welcome to Rquest.');
+        showAuthSuccess('Verified successfully! Welcome to Rquest.');
         completeSession(res);
       } else {
-        message.error(res?.message || 'Invalid verification code. Please try again.');
+        showAuthError(res?.message || 'Invalid verification code. Please try again.');
       }
     } catch (err) {
       console.error('OTP login error:', err);
-      message.error('Verification failed. Please try again.');
+      showAuthError('Verification failed. Please try again.');
     } finally {
+      authInFlightRef.current = false;
       setLoading(false);
     }
   };
@@ -301,11 +330,14 @@ export const AuthModal = ({
 
   // Social Login Handler
   const handleSocialLogin = (provider) => {
-    message.loading(`Connecting with ${provider}...`, 0.9).then(() => {
+    if (authInFlightRef.current || loading) return;
+    showAuthLoader(`Connecting with ${provider}...`);
+    window.setTimeout(() => {
+      clearAuthLoader();
       setPhoneNumber('9876543210');
       setStep('otp');
-      message.info(`Continuing with verified phone from ${provider}`);
-    });
+      showAuthInfo(`Continuing with verified phone from ${provider}`);
+    }, 700);
   };
 
   // Register Submit Handler
@@ -315,19 +347,22 @@ export const AuthModal = ({
     const cleanMobile = regMobile.replace(/\D/g, '');
 
     if (!cleanName) {
-      message.error('Please enter your full name');
+      showAuthError('Please enter your full name');
       return;
     }
     if (!cleanMobile || cleanMobile.length < 10) {
-      message.error('Please enter a valid 10-digit mobile number');
+      showAuthError('Please enter a valid 10-digit mobile number');
       return;
     }
     if (!regPassword || regPassword.length < 4) {
-      message.error('Please create a password (minimum 4 characters)');
+      showAuthError('Please create a password (minimum 4 characters)');
       return;
     }
 
+    if (authInFlightRef.current) return;
+    authInFlightRef.current = true;
     setLoading(true);
+    clearAuthLoader();
     try {
       const body = JSON.stringify({
         username: cleanName,
@@ -341,15 +376,16 @@ export const AuthModal = ({
         if ('Notification' in window) {
           requestPushPermission(res.user_data).catch(() => {});
         }
-        message.success('Account created! Welcome to Rquest.');
+        showAuthSuccess('Account created! Welcome to Rquest.');
         completeSession(res);
       } else {
-        message.error(res?.message || 'Registration failed. Please check details.');
+        showAuthError(res?.message || 'Registration failed. Please check details.');
       }
     } catch (err) {
       console.error('Registration error:', err);
-      message.error('An error occurred during registration');
+      showAuthError('An error occurred during registration');
     } finally {
+      authInFlightRef.current = false;
       setLoading(false);
     }
   };
@@ -451,7 +487,11 @@ export const AuthModal = ({
                     <Button
                       type="primary"
                       htmlType="submit"
-                      loading={loading && channelLoading === 'sms'}
+                      loading={
+                        loading &&
+                        (passwordMode || !channelLoading || channelLoading === 'sms')
+                      }
+                      disabled={loading}
                       className="rq-auth-submit-btn"
                       onClick={(e) => handlePhoneSubmit(e, 'sms')}
                       style={{
@@ -472,6 +512,7 @@ export const AuthModal = ({
                         type="default"
                         htmlType="button"
                         loading={loading && channelLoading === 'whatsapp'}
+                        disabled={loading}
                         className="rq-auth-whatsapp-btn"
                         onClick={(e) => {
                           e.preventDefault();
@@ -697,6 +738,7 @@ export const AuthModal = ({
                 <Button
                   type="primary"
                   loading={loading}
+                  disabled={loading}
                   onClick={handleVerifyOtp}
                   className="rq-auth-submit-btn"
                   style={{

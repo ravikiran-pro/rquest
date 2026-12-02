@@ -6,7 +6,10 @@ import { antdTheme } from './styles';
 function App() {
   return (
     <ConfigProvider theme={antdTheme}>
-      <AntdApp notification={{ placement: 'bottom', bottom: 32 }}>
+      <AntdApp
+        message={{ maxCount: 2, duration: 3.5 }}
+        notification={{ placement: 'bottom', bottom: 32, maxCount: 2 }}
+      >
         <div>
           <AppRoutes />
         </div>

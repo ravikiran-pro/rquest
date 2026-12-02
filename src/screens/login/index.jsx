@@ -15,7 +15,15 @@ import { useHistory, Link } from 'react-router-dom';
 import { useGlobalStore, subscribeToPushNotifications } from '../../app/services';
 import Routes from '../../app/routes/routes';
 import { ROLE_HOME } from '../../app/components/navbar/navConfig';
-import { apiConfig, SOCKET } from '../../app/utils';
+import {
+  apiConfig,
+  SOCKET,
+  clearAuthLoader,
+  showAuthLoader,
+  showAuthSuccess,
+  showAuthError,
+  showAuthInfo,
+} from '../../app/utils';
 import { AppIcon } from '../../app/components/assets';
 import { takeReturnPath } from '../../app/utils/returnTo';
 import {
@@ -41,8 +49,11 @@ const LoginScreen = () => {
   const [passwordMode, setPasswordMode] = useState(false);
   const [password, setPassword] = useState('');
 
-  // Refs for 6-digit OTP inputs
+  // Refs for 6-digit OTP inputs + in-flight guard (prevents double submit / duplicate toasts)
   const otpInputRefs = useRef([]);
+  const authInFlightRef = useRef(false);
+
+  useEffect(() => () => clearAuthLoader(), []);
 
   // Resend Countdown Timer
   useEffect(() => {
@@ -77,7 +88,7 @@ const LoginScreen = () => {
             const clean = content.code.replace(/\D/g, '').slice(0, 6);
             if (clean) {
               setOtpDigits(clean.split(''));
-              message.success('SMS OTP auto-detected from incoming message!');
+              showAuthSuccess('SMS OTP auto-detected from incoming message!');
             }
           }
         })
@@ -123,7 +134,7 @@ const LoginScreen = () => {
   const handleRequestOtp = async (channel = 'sms') => {
     const cleanPhone = phoneNumber.replace(/\D/g, '');
     if (!cleanPhone || cleanPhone.length < 10) {
-      message.error('Please enter a valid 10-digit mobile number');
+      showAuthError('Please enter a valid 10-digit mobile number');
       return;
     }
 
@@ -132,8 +143,11 @@ const LoginScreen = () => {
       return;
     }
 
+    if (authInFlightRef.current) return;
+    authInFlightRef.current = true;
     setLoading(true);
     setChannelLoading(channel);
+    clearAuthLoader();
 
     try {
       const res = await netWorkCall(
@@ -156,26 +170,25 @@ const LoginScreen = () => {
           const digits = String(res.devCode).trim().split('').slice(0, 6);
           setOtpDigits(digits);
           if (res.delivered) {
-            message.success(
+            showAuthSuccess(
               `OTP sent to ${formattedDisplayPhone()} via ${channel.toUpperCase()} and autofilled!`
             );
           } else {
-            message.info(
-              `OTP (${res.devCode}) generated & autofilled!`
-            );
+            showAuthInfo(`OTP (${res.devCode}) generated & autofilled!`);
           }
         } else {
-          message.success(
+          showAuthSuccess(
             `OTP sent to ${formattedDisplayPhone()} via ${channel.toUpperCase()}`
           );
         }
       } else {
-        message.error(res?.message || 'Failed to send verification code. Please try again.');
+        showAuthError(res?.message || 'Failed to send verification code. Please try again.');
       }
     } catch (err) {
       console.error('OTP request error:', err);
-      message.error('Failed to connect to authentication server. Please try again.');
+      showAuthError('Failed to connect to authentication server. Please try again.');
     } finally {
+      authInFlightRef.current = false;
       setLoading(false);
       setChannelLoading(null);
     }
@@ -189,10 +202,14 @@ const LoginScreen = () => {
   // Password Login Handler
   const handlePasswordLogin = async () => {
     if (!password) {
-      message.error('Please enter your account password');
+      showAuthError('Please enter your account password');
       return;
     }
+    if (authInFlightRef.current) return;
+    authInFlightRef.current = true;
     setLoading(true);
+    setChannelLoading(null);
+    clearAuthLoader();
     try {
       const cleanPhone = phoneNumber.replace(/\D/g, '');
       const body = JSON.stringify({
@@ -202,15 +219,16 @@ const LoginScreen = () => {
       });
       const res = await netWorkCall(apiConfig.login, 'POST', body);
       if (res && res.success === true) {
-        message.success('Welcome back to Rquest!');
+        showAuthSuccess('Welcome back to Rquest!');
         completeSession(res);
       } else {
-        message.error(res?.message || 'Login failed. Please verify credentials.');
+        showAuthError(res?.message || 'Login failed. Please verify credentials.');
       }
     } catch (err) {
       console.error('Password login error:', err);
-      message.error('An error occurred during login.');
+      showAuthError('An error occurred during login.');
     } finally {
+      authInFlightRef.current = false;
       setLoading(false);
     }
   };
@@ -219,11 +237,14 @@ const LoginScreen = () => {
   const handleVerifyOtp = async () => {
     const code = otpDigits.join('').trim();
     if (code.length < 4) {
-      message.error('Please enter the 6-digit verification code');
+      showAuthError('Please enter the 6-digit verification code');
       return;
     }
 
+    if (authInFlightRef.current) return;
+    authInFlightRef.current = true;
     setLoading(true);
+    clearAuthLoader();
     try {
       const cleanPhone = phoneNumber.replace(/\D/g, '');
       const body = JSON.stringify({
@@ -234,15 +255,16 @@ const LoginScreen = () => {
       });
       const res = await netWorkCall(apiConfig.login, 'POST', body);
       if (res && res.success === true) {
-        message.success('Verified successfully! Welcome to Rquest.');
+        showAuthSuccess('Verified successfully! Welcome to Rquest.');
         completeSession(res);
       } else {
-        message.error(res?.message || 'Invalid verification code. Please try again.');
+        showAuthError(res?.message || 'Invalid verification code. Please try again.');
       }
     } catch (err) {
       console.error('OTP login error:', err);
-      message.error('Verification failed. Please try again.');
+      showAuthError('Verification failed. Please try again.');
     } finally {
+      authInFlightRef.current = false;
       setLoading(false);
     }
   };
@@ -293,11 +315,14 @@ const LoginScreen = () => {
 
   // Social / One-Tap Handlers
   const handleSocialLogin = (provider) => {
-    message.loading(`Connecting with ${provider}...`, 0.9).then(() => {
+    if (authInFlightRef.current || loading) return;
+    showAuthLoader(`Connecting with ${provider}...`);
+    window.setTimeout(() => {
+      clearAuthLoader();
       setPhoneNumber('9876543210');
+      showAuthInfo(`Continuing with verified phone from ${provider}`);
       handleRequestOtp('sms');
-      message.info(`Continuing with verified phone from ${provider}`);
-    });
+    }, 700);
   };
 
   return (
@@ -388,7 +413,11 @@ const LoginScreen = () => {
                     <Button
                       type="primary"
                       htmlType="submit"
-                      loading={loading && channelLoading === 'sms'}
+                      loading={
+                        loading &&
+                        (passwordMode || !channelLoading || channelLoading === 'sms')
+                      }
+                      disabled={loading}
                       className="rq-auth-submit-btn"
                     >
                       <span>{passwordMode ? 'Sign In with Password' : 'Continue with OTP'}</span>
@@ -401,6 +430,7 @@ const LoginScreen = () => {
                         type="default"
                         htmlType="button"
                         loading={loading && channelLoading === 'whatsapp'}
+                        disabled={loading}
                         className="rq-auth-whatsapp-btn"
                         onClick={(e) => {
                           e.preventDefault();
@@ -579,7 +609,8 @@ const LoginScreen = () => {
                 {/* Verify & Continue Button */}
                 <Button
                   type="primary"
-                  loading={loading && !channelLoading}
+                  loading={loading}
+                  disabled={loading}
                   onClick={handleVerifyOtp}
                   className="rq-auth-submit-btn"
                   style={{ marginTop: 18 }}
