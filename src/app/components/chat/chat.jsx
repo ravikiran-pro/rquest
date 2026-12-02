@@ -109,15 +109,32 @@ function ChatApp() {
     };
   }, []);
 
-  // Modal scroll constraint: lock page scroll while chat is open so wheel/trackpad
-  // inside All Stores / lists cannot chain-scroll the background page.
+  // Floating-widget UX (Intercom-style): keep page scrollable; dismiss on outside click.
+  // All Stores scroll stays contained via overscroll-behavior + popupClassName (not body lock).
   useEffect(() => {
-    const root = document.documentElement;
-    root.classList.add('rquest-chat-open');
-    return () => {
-      root.classList.remove('rquest-chat-open');
+    const isChatChrome = (target) => {
+      if (!(target instanceof Element)) return false;
+      if (overlayRef.current?.contains(target)) return true;
+      // Portaled Ant layers (store select, menus, tooltips)
+      if (target.closest('.rquest-chat-store-select-dropdown')) return true;
+      if (target.closest('.ant-select-dropdown')) return true;
+      if (target.closest('.ant-dropdown')) return true;
+      if (target.closest('.ant-tooltip')) return true;
+      if (target.closest('.ant-image-preview-root')) return true;
+      // Chat openers — let them toggle without an immediate close+reopen race
+      if (target.closest('.rquest-chat-fab')) return true;
+      if (target.closest('[data-rquest-chat-trigger]')) return true;
+      return false;
     };
-  }, []);
+
+    const onPointerDown = (e) => {
+      if (isChatChrome(e.target)) return;
+      handleChatClose();
+    };
+
+    document.addEventListener('pointerdown', onPointerDown, true);
+    return () => document.removeEventListener('pointerdown', onPointerDown, true);
+  }, [handleChatClose]);
 
   const [allShops, setAllShops] = useState([]);
   const [selectedChat, setSelectedChat] = useState(receiver_id);
@@ -1185,8 +1202,8 @@ function ChatApp() {
                     size="small"
                     style={{ width: '100%' }}
                     suffixIcon={<FilterOutlined style={{ color: colors.primary }} />}
-                    // Portal to body so overflow:hidden on the overlay does not clip the list;
-                    // scroll is contained via popupClassName + page lock (.rquest-chat-open).
+                    // Portal to body so overlay overflow:hidden does not clip the list;
+                    // wheel is contained via popupClassName overscroll-behavior (page stays scrollable).
                     getPopupContainer={() => document.body}
                     popupClassName="rquest-chat-store-select-dropdown"
                     listHeight={256}

@@ -45,13 +45,6 @@
   color: var(--chat-text);
 }
 
-/* While chat is open: freeze the page under the dialog (wheel must not move the app shell). */
-html.rquest-chat-open,
-html.rquest-chat-open body {
-  overflow: hidden !important;
-  overscroll-behavior: none;
-}
-
 @keyframes rquestChatPopIn {
   from {
     opacity: 0;

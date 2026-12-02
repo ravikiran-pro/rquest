@@ -108,6 +108,7 @@ function ChatFab({ fabAllowed, unreadTotal, onOpen }) {
     <button
       type="button"
       className="rquest-chat-fab"
+      data-rquest-chat-trigger="true"
       onClick={onOpen}
       title="Direct messages and store chat"
       aria-label={label}

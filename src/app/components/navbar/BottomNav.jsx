@@ -51,6 +51,7 @@ const BottomNav = () => {
     Icon: ChatIcon,
     badge: unreadTotal,
     ariaLabel: unreadTotal > 0 ? `Chat, ${unreadTotal} unread` : 'Chat',
+    chatTrigger: true,
     onClick: () => handleChatOpen(null, null),
   };
   const accountItem = {
@@ -169,13 +170,14 @@ const BottomNav = () => {
 
   return (
     <nav className="mobile-bottom-nav" aria-label="Main navigation">
-      {items.map(({ key, label, Icon, badge, ariaLabel, active, onClick }) => (
+      {items.map(({ key, label, Icon, badge, ariaLabel, active, onClick, chatTrigger }) => (
         <button
           key={key}
           type="button"
           className={`mobile-nav-item${active ? ' active' : ''}`}
           aria-current={active ? 'page' : undefined}
           aria-label={ariaLabel}
+          data-rquest-chat-trigger={chatTrigger ? 'true' : undefined}
           onClick={onClick}
         >
           <span className="mobile-nav-icon-wrap" aria-hidden="true">
