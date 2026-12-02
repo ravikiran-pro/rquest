@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Input, Button, message } from 'antd';
+import React, { useState, useRef, useEffect } from 'react';
+import { Input, Button } from 'antd';
 import {
   UserOutlined,
   LockOutlined,
@@ -11,7 +11,18 @@ import {
   EnvironmentFilled,
   DownOutlined,
 } from '@ant-design/icons';
-import { apiConfig, netWorkCall, storageKeys, SOCKET, USER_ROLES } from '../../app/utils';
+import {
+  apiConfig,
+  netWorkCall,
+  storageKeys,
+  SOCKET,
+  USER_ROLES,
+  clearAuthLoader,
+  showAuthLoader,
+  showAuthSuccess,
+  showAuthError,
+  showAuthInfo,
+} from '../../app/utils';
 import { useHistory, Link } from 'react-router-dom';
 import { useGlobalStore, requestPushPermission } from '../../app/services';
 import Routes from '../../app/routes/routes';
@@ -26,6 +37,9 @@ const RegisterScreen = () => {
   const history = useHistory();
   const update_user_data = useGlobalStore((state) => state.update_user_data);
   const [loading, setLoading] = useState(false);
+  const authInFlightRef = useRef(false);
+
+  useEffect(() => () => clearAuthLoader(), []);
   const [selectedRole, setSelectedRole] = useState(CUSTOMER_ROLE_ID);
   const [countryCode] = useState('+91');
   const [mobileNumber, setMobileNumber] = useState('');
@@ -43,19 +57,22 @@ const RegisterScreen = () => {
     const cleanMobile = mobileNumber.replace(/\D/g, '');
 
     if (!cleanName) {
-      message.error('Please enter your full name or store name');
+      showAuthError('Please enter your full name or store name');
       return;
     }
     if (!cleanMobile || cleanMobile.length < 10) {
-      message.error('Please enter a valid 10-digit mobile number');
+      showAuthError('Please enter a valid 10-digit mobile number');
       return;
     }
     if (!password || password.length < 4) {
-      message.error('Please create a password (minimum 4 characters)');
+      showAuthError('Please create a password (minimum 4 characters)');
       return;
     }
 
+    if (authInFlightRef.current) return;
+    authInFlightRef.current = true;
     setLoading(true);
+    clearAuthLoader();
     try {
       const body = JSON.stringify({
         username: cleanName,
@@ -77,7 +94,7 @@ const RegisterScreen = () => {
           requestPushPermission(res.user_data).catch(() => {});
         }
 
-        message.success('Account created! Welcome to Rquest.');
+        showAuthSuccess('Account created! Welcome to Rquest.');
         const isMerchant = selectedRole === MERCHANT_ROLE_ID;
         if (isMerchant) {
           history.push(`${Routes.profile}?onboarding=merchant&new=true`);
@@ -85,23 +102,27 @@ const RegisterScreen = () => {
           history.push(`${Routes.profile}?onboarding=customer&new=true`);
         }
       } else {
-        message.error(res?.message || 'Registration failed. Please check your details.');
+        showAuthError(res?.message || 'Registration failed. Please check your details.');
       }
     } catch (err) {
       console.error('Registration error:', err);
-      message.error('An error occurred during registration');
+      showAuthError('An error occurred during registration');
     } finally {
+      authInFlightRef.current = false;
       setLoading(false);
     }
   };
 
   const handleSocialRegister = (provider) => {
-    message.loading(`Connecting with ${provider}...`, 0.9).then(() => {
+    if (authInFlightRef.current || loading) return;
+    showAuthLoader(`Connecting with ${provider}...`);
+    window.setTimeout(() => {
+      clearAuthLoader();
       setFullName('Local Neighbor');
       setMobileNumber('9876543210');
       setPassword('RquestPass@123');
-      message.info(`Auto-filled details from ${provider}`);
-    });
+      showAuthInfo(`Auto-filled details from ${provider}`);
+    }, 700);
   };
 
   return (
@@ -243,6 +264,7 @@ const RegisterScreen = () => {
                     type="primary"
                     htmlType="submit"
                     loading={loading}
+                    disabled={loading}
                     className="rq-auth-submit-btn"
                   >
                     <span>

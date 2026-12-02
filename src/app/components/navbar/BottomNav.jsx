@@ -4,12 +4,12 @@ import { Badge } from 'antd';
 import {
   CompassOutlined,
   ShopOutlined,
-  OrderedListOutlined,
+  ProfileOutlined,
   ShoppingCartOutlined,
   UserOutlined,
   SearchOutlined,
-  SafetyCertificateOutlined,
-  DatabaseOutlined,
+  ControlOutlined,
+  DashboardOutlined,
 } from '@ant-design/icons';
 import ChatIcon from '../common/ChatIcon';
 import { useChatStore, useCartStore } from '../../services';
@@ -22,7 +22,9 @@ import './index.css';
  *   guest    Explore, Stores, Cart, Sign In
  *   customer Explore, Stores, Chat, Orders, Account
  *   owner    Dashboard, Orders, Chat, Account (My stores via the account drawer)
- *   admin    Dashboard, Console, Chat, Account
+ *   admin    Dashboard, Console, Search, Chat, Account
+ * Icons map to meaning: compass→explore, shop→stores, cart→cart, clipboard→orders,
+ * dashboard grid→dashboard, sliders→console, magnifier→search, person→account/sign-in.
  * The rest of each role's menu (admin sections, delivery portal, sign out) is in the account
  * drawer opened from the header avatar.
  */
@@ -82,7 +84,7 @@ const BottomNav = () => {
         {
           key: 'dashboard',
           label: 'Dashboard',
-          Icon: DatabaseOutlined,
+          Icon: DashboardOutlined,
           ariaLabel: 'Dashboard',
           active: navMatch.dashboard(location),
           onClick: go(Routes.dashboard),
@@ -90,7 +92,7 @@ const BottomNav = () => {
         {
           key: 'console',
           label: 'Console',
-          Icon: SafetyCertificateOutlined,
+          Icon: ControlOutlined,
           ariaLabel: 'Admin console',
           active: navMatch.admin(location),
           onClick: go(Routes.admin),
@@ -112,7 +114,7 @@ const BottomNav = () => {
         {
           key: 'dashboard',
           label: 'Dashboard',
-          Icon: DatabaseOutlined,
+          Icon: DashboardOutlined,
           ariaLabel: 'Dashboard',
           active: navMatch.dashboard(location),
           onClick: go(Routes.dashboard),
@@ -120,7 +122,7 @@ const BottomNav = () => {
         {
           key: 'orders',
           label: 'Orders',
-          Icon: OrderedListOutlined,
+          Icon: ProfileOutlined,
           ariaLabel: 'Orders and quotes',
           active: navMatch.orders(location),
           onClick: go(Routes.orders),
@@ -137,7 +139,7 @@ const BottomNav = () => {
         {
           key: 'orders',
           label: 'Orders',
-          Icon: OrderedListOutlined,
+          Icon: ProfileOutlined,
           active: navMatch.orders(location),
           onClick: go(Routes.orders),
         },

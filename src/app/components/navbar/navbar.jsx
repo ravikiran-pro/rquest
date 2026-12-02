@@ -13,15 +13,15 @@ import {
   ShoppingCartOutlined,
   ShopOutlined,
   LogoutOutlined,
-  OrderedListOutlined,
+  ProfileOutlined,
   DownOutlined,
   CompassOutlined,
   CarOutlined,
-  SafetyCertificateOutlined,
   BellOutlined,
   SearchOutlined,
   AppstoreOutlined,
   DatabaseOutlined,
+  DashboardOutlined,
   ShoppingOutlined,
   ControlOutlined,
 } from '@ant-design/icons';
@@ -174,13 +174,13 @@ const Navbar = ({ open, handleOpen }) => {
     roleMenuItems = [
       {
         key: 'dashboard',
-        icon: <DatabaseOutlined />,
+        icon: <DashboardOutlined />,
         label: <span style={{ fontWeight: 700 }}>Dashboard</span>,
         onClick: go(Routes.dashboard),
       },
       {
         key: 'admin',
-        icon: <SafetyCertificateOutlined />,
+        icon: <ControlOutlined />,
         label: <span style={{ fontWeight: 700 }}>Admin console</span>,
         onClick: go(Routes.admin),
       },
@@ -210,7 +210,7 @@ const Navbar = ({ open, handleOpen }) => {
     roleMenuItems = [
       {
         key: 'dashboard',
-        icon: <DatabaseOutlined />,
+        icon: <DashboardOutlined />,
         label: <span style={{ fontWeight: 700 }}>Dashboard</span>,
         onClick: go(Routes.dashboard),
       },
@@ -220,7 +220,7 @@ const Navbar = ({ open, handleOpen }) => {
         label: <span style={{ fontWeight: 700 }}>My stores</span>,
         onClick: go(Routes.client),
       },
-      { key: 'orders', icon: <OrderedListOutlined />, label: 'Orders & quotes', onClick: go(Routes.orders) },
+      { key: 'orders', icon: <ProfileOutlined />, label: 'Orders & quotes', onClick: go(Routes.orders) },
       chatMenuItem('Messages'),
       { key: 'profile', icon: <UserOutlined />, label: 'Profile', onClick: go(Routes.profile) },
     ];
@@ -229,7 +229,7 @@ const Navbar = ({ open, handleOpen }) => {
   } else {
     roleMenuItems = [
       { key: 'explore', icon: <CompassOutlined />, label: 'Explore Marketplace', onClick: go(Routes.app) },
-      { key: 'orders', icon: <OrderedListOutlined />, label: 'My Orders & Quotes', onClick: go(Routes.orders) },
+      { key: 'orders', icon: <ProfileOutlined />, label: 'My Orders & Quotes', onClick: go(Routes.orders) },
       { key: 'profile', icon: <UserOutlined />, label: 'My Profile & Addresses', onClick: go(Routes.profile) },
       {
         key: 'delivery-portal',
@@ -281,16 +281,16 @@ const Navbar = ({ open, handleOpen }) => {
     ],
     user: [
       { key: 'explore', to: Routes.app, Icon: CompassOutlined, label: 'Explore App', active: navMatch.search(location) },
-      { key: 'orders', to: Routes.orders, Icon: OrderedListOutlined, label: 'My Orders', active: navMatch.orders(location) },
+      { key: 'orders', to: Routes.orders, Icon: ProfileOutlined, label: 'My Orders', active: navMatch.orders(location) },
     ],
     owner: [
-      { key: 'dashboard', to: Routes.dashboard, Icon: DatabaseOutlined, label: 'Dashboard', active: navMatch.dashboard(location) },
+      { key: 'dashboard', to: Routes.dashboard, Icon: DashboardOutlined, label: 'Dashboard', active: navMatch.dashboard(location) },
       { key: 'my-stores', to: Routes.client, Icon: ShopOutlined, label: 'My stores', active: navMatch.myStores(location) },
-      { key: 'orders', to: Routes.orders, Icon: OrderedListOutlined, label: 'Orders & quotes', active: navMatch.orders(location) },
+      { key: 'orders', to: Routes.orders, Icon: ProfileOutlined, label: 'Orders & quotes', active: navMatch.orders(location) },
     ],
     admin: [
-      { key: 'dashboard', to: Routes.dashboard, Icon: DatabaseOutlined, label: 'Dashboard', active: navMatch.dashboard(location) },
-      { key: 'admin', to: Routes.admin, Icon: SafetyCertificateOutlined, label: 'Admin console', active: navMatch.admin(location) },
+      { key: 'dashboard', to: Routes.dashboard, Icon: DashboardOutlined, label: 'Dashboard', active: navMatch.dashboard(location) },
+      { key: 'admin', to: Routes.admin, Icon: ControlOutlined, label: 'Admin console', active: navMatch.admin(location) },
       { key: 'search', to: Routes.search, Icon: SearchOutlined, label: 'Search', active: navMatch.search(location) },
     ],
   }[navRole];

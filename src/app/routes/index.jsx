@@ -38,9 +38,10 @@ import { MessageFilled } from '@ant-design/icons';
 import PrivateRoute, { AdminRoute } from './privateroute';
 import { ROLE_HOME } from '../components/navbar/navConfig';
 
-// Configure global message and notification toast behavior
+// Configure global message and notification toast behavior.
+// Keep maxCount low so login/loader doubles cannot stack a wall of toasts.
 message.config({
-  maxCount: 3,
+  maxCount: 2,
   duration: 3.5,
 });
 
@@ -48,6 +49,7 @@ notification.config({
   placement: 'bottom',
   bottom: 32,
   duration: 3.5,
+  maxCount: 2,
 });
 
 function RouteChangeHandler({ onRouteChange }) {

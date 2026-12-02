@@ -9,7 +9,7 @@ import { colors, radii } from '../../styles/theme';
 import './index.css';
 import {
   CloseOutlined,
-  OrderedListOutlined,
+  ProfileOutlined,
   ShopOutlined,
   UserOutlined,
   LogoutOutlined,
@@ -19,13 +19,14 @@ import {
   RightOutlined,
   CompassOutlined,
   CarOutlined,
-  SafetyCertificateOutlined,
   SearchOutlined,
   AppstoreOutlined,
   DatabaseOutlined,
+  DashboardOutlined,
   ShoppingOutlined,
   ControlOutlined,
-} from '@ant-design/icons';import ChatIcon from '../common/ChatIcon';
+} from '@ant-design/icons';
+import ChatIcon from '../common/ChatIcon';
 import { useNavSession, useSignOut, navMatch, ADMIN_TABS, adminTabPath } from './navConfig';
 
 const { Text } = Typography;
@@ -121,7 +122,7 @@ const SideBar = ({ open, handleClose }) => {
       items = [
         {
           key: 'dashboard',
-          Icon: DatabaseOutlined,
+          Icon: DashboardOutlined,
           label: 'Dashboard',
           tone: 'brand',
           active: navMatch.dashboard(location),
@@ -130,7 +131,7 @@ const SideBar = ({ open, handleClose }) => {
         },
         {
           key: 'admin',
-          Icon: SafetyCertificateOutlined,
+          Icon: ControlOutlined,
           label: 'Admin console',
           tone: 'brand',
           parentActive: navMatch.admin(location),
@@ -168,7 +169,7 @@ const SideBar = ({ open, handleClose }) => {
       items = [
         {
           key: 'dashboard',
-          Icon: DatabaseOutlined,
+          Icon: DashboardOutlined,
           label: 'Dashboard',
           tone: 'brand',
           active: navMatch.dashboard(location),
@@ -186,7 +187,7 @@ const SideBar = ({ open, handleClose }) => {
         },
         {
           key: 'orders',
-          Icon: OrderedListOutlined,
+          Icon: ProfileOutlined,
           label: 'Orders & quotes',
           active: navMatch.orders(location),
           onClick: go(Routes.orders),
@@ -209,7 +210,7 @@ const SideBar = ({ open, handleClose }) => {
         cartItem,
         {
           key: 'orders',
-          Icon: OrderedListOutlined,
+          Icon: ProfileOutlined,
           label: 'My Orders & Quotes',
           active: navMatch.orders(location),
           onClick: go(Routes.orders),

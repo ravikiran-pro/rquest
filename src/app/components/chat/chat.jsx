@@ -36,6 +36,8 @@ import { colors } from '../../styles';
 import ChatAttachmentPreview from './ChatAttachmentPreview';
 import ChatMessageItem from './ChatMessageItem';
 
+// Conversations start from storefront / cart / orders — no compose/search modal.
+
 const AVATAR_PALETTE = [
   colors.primary, // Maritime Navy (#0B2D6B)
   colors.secondary, // Radiant Cobalt (#0159c5)
@@ -104,6 +106,16 @@ function ChatApp() {
       if (opener && opener !== document.body && opener.isConnected && typeof opener.focus === 'function') {
         opener.focus();
       }
+    };
+  }, []);
+
+  // Modal scroll constraint: lock page scroll while chat is open so wheel/trackpad
+  // inside All Stores / lists cannot chain-scroll the background page.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('rquest-chat-open');
+    return () => {
+      root.classList.remove('rquest-chat-open');
     };
   }, []);
 
@@ -1131,7 +1143,7 @@ function ChatApp() {
                     className="rquest-header-btn rquest-header-close-btn"
                     onClick={handleChatClose}
                     title="Close Chat"
-                    aria-label="Close Chat"
+                    aria-label="Close chat"
                   >
                     <CloseOutlined />
                   </button>
@@ -1173,6 +1185,16 @@ function ChatApp() {
                     size="small"
                     style={{ width: '100%' }}
                     suffixIcon={<FilterOutlined style={{ color: colors.primary }} />}
+                    // Portal to body so overflow:hidden on the overlay does not clip the list;
+                    // scroll is contained via popupClassName + page lock (.rquest-chat-open).
+                    getPopupContainer={() => document.body}
+                    popupClassName="rquest-chat-store-select-dropdown"
+                    listHeight={256}
+                    virtual
+                    popupMatchSelectWidth
+                    onPopupScroll={(e) => {
+                      e.stopPropagation();
+                    }}
                   >
                     <Select.Option value="all">
                       <span style={{ fontWeight: 600 }}>All Stores</span>
@@ -1198,20 +1220,21 @@ function ChatApp() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   allowClear
+                  className="rquest-chat-search-input"
                   style={{
-                    borderRadius: 10,
+                    borderRadius: 12,
                     background: 'var(--surface-container-low, #f7f3ee)',
                     border: '1px solid var(--border-color, #ebe7e0)',
-                    fontSize: 13,
-                    padding: '6px 12px',
+                    fontSize: 14,
+                    padding: '8px 12px',
                     color: 'var(--text-main, #1c1c19)',
                     fontFamily: "var(--font-body, 'Inter', sans-serif)",
                   }}
                 />
               </div>
 
-              {/* Conversation List */}
-              <ConversationList loading={isChatLoading}>
+              {/* ConversationList only accepts <Conversation> children — empty UI stays outside */}
+              <div className="rquest-chat-list-area">
                 {conversationList.length === 0 && !isChatLoading ? (
                   <div className="rquest-chat-empty-state">
                     <ChatIcon className="rquest-chat-empty-state-icon" />
@@ -1225,8 +1248,6 @@ function ChatApp() {
                     <div className="rquest-chat-empty-state-desc">
                       {activeFilter === 'archived'
                         ? 'Archived messages will appear here.'
-                        : activeFilter === 'unread'
-                        ? 'You are all caught up.'
                         : 'Message a store from its page, your cart, or an order.'}
                     </div>
                     {browsingShop && activeFilter === 'all' && (
@@ -1240,7 +1261,8 @@ function ChatApp() {
                     )}
                   </div>
                 ) : (
-                  conversationList.map((item) => {
+              <ConversationList loading={isChatLoading}>
+                  {conversationList.map((item) => {
                     const moreMenu = {
                       items: [
                         {
@@ -1366,9 +1388,10 @@ function ChatApp() {
                         />
                       </Conversation>
                     );
-                  })
-                )}
+                  })}
               </ConversationList>
+                )}
+              </div>
             </Sidebar>
           </div>
 
@@ -1478,6 +1501,22 @@ function ChatApp() {
                   </ConversationHeader.Actions>
                 </ConversationHeader>
 
+                {activeMessages.length === 0 ? (
+                  <div className="rquest-chat-thread-area">
+                    <div className="rquest-chat-empty-state">
+                      <ChatIcon className="rquest-chat-empty-state-icon" />
+                      <div className="rquest-chat-empty-state-title">
+                        Start chatting with {activePartnerInfo.name}
+                      </div>
+                      <div className="rquest-chat-empty-state-desc">
+                        Ask questions about items, check availability, or discuss orders!
+                      </div>
+                    </div>
+                    {isTyping && (
+                      <TypingIndicator content={`${activePartnerInfo.name} is typing...`} />
+                    )}
+                  </div>
+                ) : (
                 <MessageList
                   ref={messageListRef}
                   autoScrollToBottom={true}
@@ -1491,18 +1530,7 @@ function ChatApp() {
                     ) : null
                   }
                 >
-                  {activeMessages.length === 0 ? (
-                    <div className="rquest-chat-empty-state">
-                      <ChatIcon className="rquest-chat-empty-state-icon" />
-                      <div className="rquest-chat-empty-state-title">
-                        Start chatting with {activePartnerInfo.name}
-                      </div>
-                      <div className="rquest-chat-empty-state-desc">
-                        Ask questions about items, check availability, or discuss orders!
-                      </div>
-                    </div>
-                  ) : (
-                    activeMessages.map((msg, index) => {
+                    {activeMessages.flatMap((msg, index) => {
                       const isOutgoing = msg.sender_id === user_data?.user_id;
                       const timeStr = formatMessageTime(msg.createdAt);
 
@@ -1512,20 +1540,24 @@ function ChatApp() {
                         new Date(msg.createdAt).toDateString() !==
                           new Date(prevMsg.createdAt).toDateString();
 
-                      return (
-                        <React.Fragment key={msg.id || index}>
-                          {showDateSeparator && (
-                            <MessageSeparator
-                              content={
-                                isToday(new Date(msg.createdAt))
-                                  ? 'Today'
-                                  : isYesterday(new Date(msg.createdAt))
-                                  ? 'Yesterday'
-                                  : format(new Date(msg.createdAt), 'MMMM d, yyyy')
-                              }
-                            />
-                          )}
+                      const nodes = [];
+                      if (showDateSeparator) {
+                        nodes.push(
+                          <MessageSeparator
+                            key={`sep-${msg.id || index}`}
+                            content={
+                              isToday(new Date(msg.createdAt))
+                                ? 'Today'
+                                : isYesterday(new Date(msg.createdAt))
+                                ? 'Yesterday'
+                                : format(new Date(msg.createdAt), 'MMMM d, yyyy')
+                            }
+                          />
+                        );
+                      }
+                      nodes.push(
                           <Message
+                            key={msg.id || index}
                             model={{
                               sentTime: timeStr,
                               sender: isOutgoing ? 'You' : activePartnerInfo.name,
@@ -1543,11 +1575,11 @@ function ChatApp() {
                               />
                             </Message.CustomContent>
                           </Message>
-                        </React.Fragment>
                       );
-                    })
-                  )}
+                      return nodes;
+                    })}
                 </MessageList>
+                )}
 
                 {/* Pre-send Attachment Preview Bar */}
                 <ChatAttachmentPreview

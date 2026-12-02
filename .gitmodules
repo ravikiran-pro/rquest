@@ -1,3 +1,4 @@
 [submodule "catalog"]
 	path = catalog
 	url = git@github.com:ravikiran-pro/rquest-catalogue.git
+	branch = main
