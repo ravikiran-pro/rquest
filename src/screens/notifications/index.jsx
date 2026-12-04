@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useHistory } from 'react-router-dom';
-import { Button, Empty, Skeleton, Typography, message } from 'antd';
+import { Button, Empty, Typography, message } from 'antd';
 import { BellOutlined, CheckOutlined } from '@ant-design/icons';
 import { apiConfig, netWorkCall } from '../../app/utils';
 import { chatSocket, useGlobalStore } from '../../app/services';
 import { notificationTarget } from '../../app/components/navbar/navConfig';
+import { ItemSkeletonList } from '../../app/components';
 import { colors } from '../../app/styles/theme';
 import './notifications.css';
 
@@ -107,7 +108,7 @@ const NotificationsScreen = () => {
         </div>
 
         {loading ? (
-          <Skeleton active paragraph={{ rows: 5 }} />
+          <ItemSkeletonList variant="notif-row" count={6} label="Loading notifications" />
         ) : failed && items.length === 0 ? (
           <div className="notif-empty">
             <Empty description="Could not load notifications.">

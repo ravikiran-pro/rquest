@@ -35,6 +35,7 @@ import { config } from '../../utils/config';
 import { colors } from '../../styles';
 import ChatAttachmentPreview from './ChatAttachmentPreview';
 import ChatMessageItem from './ChatMessageItem';
+import { ItemSkeletonList } from '../skeletons';
 
 // Conversations start from storefront / cart / orders — no compose/search modal.
 
@@ -1235,7 +1236,14 @@ function ChatApp() {
 
               {/* ConversationList only accepts <Conversation> children — empty UI stays outside */}
               <div className="rquest-chat-list-area">
-                {conversationList.length === 0 && !isChatLoading ? (
+                {isChatLoading ? (
+                  <ItemSkeletonList
+                    variant="conversation"
+                    count={7}
+                    label="Loading conversations"
+                    style={{ padding: '4px 0' }}
+                  />
+                ) : conversationList.length === 0 ? (
                   <div className="rquest-chat-empty-state">
                     <ChatIcon className="rquest-chat-empty-state-icon" />
                     <div className="rquest-chat-empty-state-title">
@@ -1261,7 +1269,7 @@ function ChatApp() {
                     )}
                   </div>
                 ) : (
-              <ConversationList loading={isChatLoading}>
+              <ConversationList>
                   {conversationList.map((item) => {
                     const moreMenu = {
                       items: [
@@ -1501,7 +1509,11 @@ function ChatApp() {
                   </ConversationHeader.Actions>
                 </ConversationHeader>
 
-                {activeMessages.length === 0 ? (
+                {isChatLoading && activeMessages.length === 0 ? (
+                  <div className="rquest-chat-thread-area">
+                    <ItemSkeletonList variant="message" count={5} label="Loading messages" />
+                  </div>
+                ) : activeMessages.length === 0 ? (
                   <div className="rquest-chat-thread-area">
                     <div className="rquest-chat-empty-state">
                       <ChatIcon className="rquest-chat-empty-state-icon" />

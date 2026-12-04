@@ -35,7 +35,7 @@ import {
 } from '@ant-design/icons';
 import { MapContainer, TileLayer, CircleMarker } from 'react-leaflet';
 import { apiConfig, netWorkCall, getPreciseUserLocation, getLocationName, USER_ROLES } from '../../app/utils';
-import { LeafletComponent } from '../../app/components';
+import { LeafletComponent, ItemSkeletonList } from '../../app/components';
 import { useGlobalStore } from '../../app/services';
 import { useHistory, useLocation } from 'react-router-dom';
 import ManageStore from './manage_store';
@@ -799,9 +799,13 @@ const ClientRegister = () => {
 
             {/* Stores grid */}
             {loadingShops ? (
-              <Flex justify="center" align="center" style={{ minHeight: '30vh' }}>
-                <Spin size="large" aria-label="Loading your stores" />
-              </Flex>
+              <ItemSkeletonList
+                variant="store-card"
+                count={3}
+                layout="none"
+                className="onb-store-grid"
+                label="Loading your stores"
+              />
             ) : allShops.length === 0 ? (
               <div className="onb-state">
                 <div className="onb-state-icon">

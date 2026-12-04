@@ -12,3 +12,4 @@ export * from './filters';
 export * from './search';
 export * from './motion';
 export * from './auth';
+export * from './skeletons';

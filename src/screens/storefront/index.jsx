@@ -8,10 +8,8 @@ import {
   Typography,
   Modal,
   Alert,
-  Skeleton,
   Input,
   message,
-  Spin,
   Empty,
   Badge,
   Flex,
@@ -19,6 +17,7 @@ import {
   Segmented,
   Select,
 } from 'antd';
+import { ItemSkeletonList } from '../../app/components';
 import {
   PhoneOutlined,
   CompassOutlined,
@@ -332,9 +331,10 @@ const StorefrontScreen = () => {
 
   if (loading) {
     return (
-      <Flex justify="center" align="center" style={{ minHeight: '60vh' }}>
-        <Spin size="large" tip="Loading Storefront..." />
-      </Flex>
+      <div style={{ maxWidth: 1160, margin: '0 auto', padding: '20px 16px', minHeight: '60vh' }}>
+        <ItemSkeletonList variant="section-chip" count={5} label="Loading storefront" style={{ marginBottom: 20 }} />
+        <ItemSkeletonList variant="product-tile" count={4} label="Loading products" />
+      </div>
     );
   }
 
@@ -1449,17 +1449,11 @@ const StorefrontScreen = () => {
         />
       ) : storefront.status === 'loading' ? (
         <div aria-busy="true">
-          <Flex gap={8} style={{ marginBottom: 16 }}>
-            {[0, 1, 2, 3].map((i) => (
-              <Skeleton.Button key={i} active size="small" shape="round" />
-            ))}
-          </Flex>
+          <ItemSkeletonList variant="section-chip" count={4} label="Loading sections" style={{ marginBottom: 16 }} />
           {[0, 1].map((i) => (
             <div key={i} className="sf-block">
-              <Skeleton active title={{ width: 160 }} paragraph={false} />
               <div className="sf-block-skeleton">
-                <Skeleton active avatar={{ shape: 'square', size: 76 }} paragraph={{ rows: 2 }} />
-                <Skeleton active avatar={{ shape: 'square', size: 76 }} paragraph={{ rows: 2 }} />
+                <ItemSkeletonList variant="product-tile" count={2} label="Loading products" />
               </div>
             </div>
           ))}

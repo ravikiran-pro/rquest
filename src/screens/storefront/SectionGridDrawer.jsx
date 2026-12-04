@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
-import { Alert, Button, Drawer, Empty, Grid, Row, Skeleton } from 'antd';
+import { Alert, Button, Drawer, Empty, Grid, Row } from 'antd';
+import { ItemSkeletonList } from '../../app/components';
 import { ReloadOutlined } from '@ant-design/icons';
 import { usePagedShopListings } from './useStorefrontSections';
 import './storefront.css';
@@ -29,9 +30,7 @@ export const PagedListingGrid = ({ shopId, q, sectionId, renderItem, filterItem,
   if (list.loading && !list.loaded) {
     return (
       <div className="sf-block-skeleton">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} active avatar={{ shape: 'square', size: 76 }} paragraph={{ rows: 2 }} />
-        ))}
+        <ItemSkeletonList variant="product-tile" count={4} label="Loading products" />
       </div>
     );
   }

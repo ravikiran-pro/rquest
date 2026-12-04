@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useHistory } from 'react-router-dom';
-import { Button, Empty, Segmented, Select, Skeleton } from 'antd';
+import { Button, Empty, Segmented, Select } from 'antd';
 import {
   ReloadOutlined,
   ArrowUpOutlined,
@@ -12,6 +12,7 @@ import { netWorkCall, apiConfig, checkUserRole } from '../../app/utils';
 import { useGlobalStore, useChatStore } from '../../app/services';
 import Routes from '../../app/routes/routes';
 import { adminTabPath } from '../../app/components/navbar/navConfig';
+import { ItemSkeletonList } from '../../app/components';
 import { TrendChart, RankBars, SegmentBar, HourBars } from './charts';
 import {
   RANGE_OPTIONS,
@@ -218,7 +219,8 @@ const DashboardScreen = () => {
     return (
       <div className="rq-dash">
         <div className="rq-dash-inner">
-          <Skeleton active paragraph={{ rows: 8 }} />
+          <ItemSkeletonList variant="order-card" count={2} label="Loading dashboard" style={{ marginBottom: 16 }} />
+          <ItemSkeletonList variant="table-row" count={5} label="Loading dashboard tables" />
         </div>
       </div>
     );

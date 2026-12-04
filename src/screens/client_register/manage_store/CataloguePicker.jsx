@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Alert, Button, Checkbox, Drawer, Empty, Grid, Input, Progress, Result, Skeleton, message } from 'antd';
+import { Alert, Button, Checkbox, Drawer, Empty, Grid, Input, Progress, Result, message } from 'antd';
+import { ItemSkeletonList } from '../../../app/components';
 import { SearchOutlined, ReloadOutlined, ArrowLeftOutlined, CheckCircleFilled, WarningOutlined } from '@ant-design/icons';
 import { netWorkCall, apiConfig } from '../../../app/utils';
 import { getShopSubCategoryIds } from '../../../app/utils/shopSubCategories';
@@ -368,13 +369,7 @@ const CataloguePicker = ({ open, onClose, shop, sections, subCategories, onCreat
             }
           />
         ) : loading ? (
-          <div className="mc-pick-grid">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="mc-pick-card">
-                <Skeleton active avatar={{ shape: 'square', size: 56 }} title={{ width: '70%' }} paragraph={{ rows: 1, width: '40%' }} />
-              </div>
-            ))}
-          </div>
+          <ItemSkeletonList variant="catalog-pick" count={6} label="Loading catalogue" />
         ) : results.length === 0 ? (
           <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={q ? `No match for "${q}" in your categories.` : 'No catalogue items for your categories yet.'}>
             <Button type="link" onClick={() => onCreateCustom?.(q)}>

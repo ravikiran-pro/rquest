@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useMemo } from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
-import { Tabs, Card, Typography, Tag, Grid, Select, Skeleton, Result, Button } from 'antd';
+import { Tabs, Card, Typography, Tag, Grid, Select, Result, Button } from 'antd';
+import { ItemSkeletonList } from '../../app/components';
 import {
   AppstoreOutlined,
   ShopOutlined,
@@ -72,7 +73,7 @@ const resolveSection = (raw) => {
 
 const SectionFallback = () => (
   <div className="admin-section-loading" aria-busy="true" aria-live="polite">
-    <Skeleton active title={{ width: '40%' }} paragraph={{ rows: 6 }} />
+    <ItemSkeletonList variant="table-row" count={6} label="Loading section" />
   </div>
 );
 

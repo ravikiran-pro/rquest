@@ -22,7 +22,6 @@ import {
   Dropdown,
   Modal,
   Segmented,
-  Skeleton,
   Tooltip,
 } from 'antd';
 import {
@@ -58,6 +57,7 @@ import {
   RollbackOutlined,
 } from '@ant-design/icons';
 import ChatIcon from '../../app/components/common/ChatIcon';
+import { ItemSkeletonList } from '../../app/components';
 import { shopSubCategories } from '../../app/utils/shopSubCategories';
 import { netWorkCall, apiConfig } from '../../app/utils';
 import { lineName } from '../../app/utils/variants';
@@ -1045,11 +1045,7 @@ const ManageStore = ({ shop, allShops, onSwitchShop, onClose, onRefreshShop }) =
     if (ordersLoading && !ordersLoaded) {
       return (
         <div className="ms-order-list">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="ms-order-card">
-              <Skeleton active title={{ width: '40%' }} paragraph={{ rows: 2 }} />
-            </div>
-          ))}
+          <ItemSkeletonList variant="order-card" count={3} label="Loading orders" />
         </div>
       );
     }
@@ -1272,11 +1268,7 @@ const ManageStore = ({ shop, allShops, onSwitchShop, onClose, onRefreshShop }) =
 
       {quotesLoading && quotes.length === 0 ? (
         <div className="ms-order-list">
-          {Array.from({ length: 2 }).map((_, i) => (
-            <div key={i} className="ms-quote-card">
-              <Skeleton active paragraph={{ rows: 2 }} />
-            </div>
-          ))}
+          <ItemSkeletonList variant="order-card" count={2} label="Loading quote requests" />
         </div>
       ) : quotesError && quotes.length === 0 ? (
         <Alert

@@ -22,6 +22,7 @@ import {
   Flex,
   Spin,
 } from 'antd';
+import { ItemSkeletonList } from '../../app/components';
 import {
   DownloadOutlined,
   ReloadOutlined,
@@ -1582,11 +1583,7 @@ const AdminOrdersAccounts = () => {
         <Spin spinning={loading && orders.length > 0}>
           {initialLoading ? (
             <Flex vertical gap={12}>
-              {[0, 1, 2].map((i) => (
-                <div key={i} style={{ ...panelStyle, padding: 14 }}>
-                  <Skeleton active paragraph={{ rows: 3 }} />
-                </div>
-              ))}
+              <ItemSkeletonList variant="order-card" count={3} label="Loading orders" />
             </Flex>
           ) : filteredOrders.length === 0 ? (
             <div style={{ ...panelStyle, padding: '24px 12px' }}>{emptyState}</div>
