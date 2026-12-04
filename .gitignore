@@ -28,3 +28,8 @@ snapshots/*
 # Agent worktrees (local only)
 .claude/worktrees/
 .cursor/*
+# Local research / agent artifacts
+output/
+outputs/
+reports/
+research_notes/
