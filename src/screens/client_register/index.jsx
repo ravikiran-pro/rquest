@@ -1,5 +1,22 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Form, Input, Button, Typography, Row, Col, Tag, message, Flex, Spin, Modal, Alert, Select, Empty } from 'antd';
+import {
+  Form,
+  Input,
+  Button,
+  Typography,
+  Row,
+  Col,
+  Tag,
+  message,
+  Flex,
+  Spin,
+  Modal,
+  Drawer,
+  Grid,
+  Alert,
+  Select,
+  Empty,
+} from 'antd';
 import {
   EnvironmentOutlined,
   PhoneOutlined,
@@ -14,6 +31,7 @@ import {
   ShareAltOutlined,
   PlusOutlined,
   SearchOutlined,
+  RightOutlined,
 } from '@ant-design/icons';
 import { MapContainer, TileLayer, CircleMarker } from 'react-leaflet';
 import { apiConfig, netWorkCall, getPreciseUserLocation, getLocationName, USER_ROLES } from '../../app/utils';
@@ -139,10 +157,15 @@ const ClientRegister = () => {
   }, [isOnboardingShop]);
 
   // Guided Onboarding Wizard State
+  const screens = Grid.useBreakpoint();
+  const isMobile =
+    screens.md === undefined ? typeof window !== 'undefined' && window.innerWidth < 768 : !screens.md;
   const [currentStep, setCurrentStep] = useState(0);
   // Sub-category ids the owner picked, in pick order
   const [selectedSubIds, setSelectedSubIds] = useState([]);
   const [subSearch, setSubSearch] = useState('');
+  const [isPickerDrawerOpen, setIsPickerDrawerOpen] = useState(false);
+  const [activeCategoryKey, setActiveCategoryKey] = useState('');
   // The category tree from the server: [{ id, key, name, sub_categories: [...] }]
   const [categoryTree, setCategoryTree] = useState([]);
   const [categoryTreeError, setCategoryTreeError] = useState(false);
@@ -468,6 +491,99 @@ const ClientRegister = () => {
     document.getElementById(`onb-group-${catKey}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const selectedCountByCat = useMemo(() => {
+    const picked = new Set(selectedSubIds);
+    const counts = {};
+    for (const cat of categoryTree) {
+      counts[cat.key] = (cat.sub_categories || []).reduce((acc, sc) => acc + (picked.has(sc.id) ? 1 : 0), 0);
+    }
+    return counts;
+  }, [categoryTree, selectedSubIds]);
+
+  const effectiveCategoryKey = categoryTree.some((c) => c.key === activeCategoryKey)
+    ? activeCategoryKey
+    : selectedPicks[0]?.cat.key || categoryTree[0]?.key || '';
+
+  const activeCategoryGroup = categoryTree.find((c) => c.key === effectiveCategoryKey) || categoryTree[0] || null;
+
+  const openPickerDrawer = () => {
+    if (!activeCategoryKey && effectiveCategoryKey) {
+      setActiveCategoryKey(effectiveCategoryKey);
+    }
+    setIsPickerDrawerOpen(true);
+  };
+
+  const closePickerDrawer = () => {
+    setIsPickerDrawerOpen(false);
+    setSubSearch('');
+  };
+
+  const renderSubCategoryChips = (subs) => (
+    <div className="onb-chip-grid">
+      {subs.map((sc) => {
+        const isOn = selectedSubIds.includes(sc.id);
+        const isDisabled = !isOn && atSubLimit;
+        return (
+          <button
+            key={sc.id}
+            type="button"
+            aria-pressed={isOn}
+            disabled={isDisabled}
+            title={sc.description || sc.name}
+            onClick={() => toggleSubCategory(sc.id)}
+            className={`onb-chip ${isOn ? 'is-selected' : ''}`}
+          >
+            {isOn && <CheckOutlined aria-hidden="true" />}
+            <span>{sc.name}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const renderPickTags = () => (
+    <div className="onb-pick-tags">
+      {selectedPicks.map(({ sub }) => (
+        <button
+          key={sub.id}
+          type="button"
+          className="onb-pick-tag"
+          onClick={() => toggleSubCategory(sub.id)}
+          aria-label={`Remove ${sub.name}`}
+        >
+          <span>{sub.name}</span>
+          <CloseOutlined aria-hidden="true" />
+        </button>
+      ))}
+    </div>
+  );
+
+  const renderPickSummary = ({ inDrawer = false } = {}) => (
+    <>
+      <div className="onb-pick-count">
+        <strong>
+          {selectedSubIds.length} of {maxSubCategories}
+        </strong>
+        <span>selected</span>
+      </div>
+      {selectedPicks.length > 0 ? (
+        renderPickTags()
+      ) : (
+        <div className="onb-pick-empty">Pick at least one business type to continue.</div>
+      )}
+      {atSubLimit && (
+        <div className="onb-pick-limit" role="status">
+          You can add up to {maxSubCategories} categories. Remove one to add another.
+        </div>
+      )}
+      {inDrawer && (
+        <Button type="primary" size="large" block className="onb-drawer-done" onClick={closePickerDrawer}>
+          {selectedSubIds.length > 0 ? `Done (${selectedSubIds.length} selected)` : 'Done'}
+        </Button>
+      )}
+    </>
+  );
+
   const renderSubCategoryPicker = () => {
     if (categoryTreeError) {
       return (
@@ -484,6 +600,117 @@ const ClientRegister = () => {
         <Flex justify="center" align="center" style={{ minHeight: '20vh' }}>
           <Spin aria-label="Loading business types" />
         </Flex>
+      );
+    }
+
+    if (isMobile) {
+      return (
+        <div className="onb-mobile-picker">
+          <div className={`onb-mobile-picker-card ${selectedPicks.length > 0 ? 'has-picks' : ''}`}>
+            <div className="onb-mobile-picker-head">
+              <div className="onb-pick-count">
+                <strong>
+                  {selectedSubIds.length} of {maxSubCategories}
+                </strong>
+                <span>selected</span>
+              </div>
+              <Button
+                type={selectedPicks.length > 0 ? 'default' : 'primary'}
+                size="middle"
+                icon={selectedPicks.length > 0 ? <EditOutlined /> : <PlusOutlined />}
+                onClick={openPickerDrawer}
+                className="onb-mobile-picker-btn"
+              >
+                {selectedPicks.length > 0 ? (atSubLimit ? 'Edit' : 'Add / Edit') : 'Choose types'}
+              </Button>
+            </div>
+
+            {selectedPicks.length > 0 ? (
+              <div className="onb-mobile-picker-tags">{renderPickTags()}</div>
+            ) : (
+              <button type="button" className="onb-mobile-picker-empty" onClick={openPickerDrawer}>
+                <span>Browse categories (Groceries, Food, Services…)</span>
+                <RightOutlined aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          <Drawer
+            open={isPickerDrawerOpen}
+            onClose={closePickerDrawer}
+            placement="bottom"
+            height="88vh"
+            title="Choose business types"
+            rootClassName="onb-picker-drawer"
+            footer={<div className="onb-drawer-footer">{renderPickSummary({ inDrawer: true })}</div>}
+            styles={{
+              body: { padding: '0 16px 20px' },
+              footer: { padding: '12px 16px calc(12px + env(safe-area-inset-bottom, 0px))' },
+            }}
+          >
+            <div className="onb-drawer-top">
+              <Input
+                size="large"
+                allowClear
+                prefix={<SearchOutlined style={{ color: colors.textLight }} />}
+                placeholder='Search, e.g. "tiffin", "xerox", "AC repair"'
+                value={subSearch}
+                onChange={(e) => setSubSearch(e.target.value)}
+                aria-label="Search business types"
+                className="onb-picker-search"
+              />
+
+              {!pickerQuery && categoryTree.length > 0 && (
+                <div className="onb-drawer-tabs" role="tablist" aria-label="Business categories">
+                  {categoryTree.map((cat) => {
+                    const isActive = cat.key === effectiveCategoryKey;
+                    const count = selectedCountByCat[cat.key] || 0;
+                    return (
+                      <button
+                        key={cat.key}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        className={`onb-group-tab ${isActive ? 'is-active' : ''}`}
+                        onClick={() => setActiveCategoryKey(cat.key)}
+                      >
+                        <span>{cat.name}</span>
+                        {count > 0 && <span className="onb-tab-badge">{count}</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="onb-drawer-content">
+              {pickerQuery ? (
+                pickerGroups.length === 0 ? (
+                  <div className="onb-picker-empty">No business types match “{subSearch.trim()}”. Try a shorter word.</div>
+                ) : (
+                  pickerGroups.map(({ cat, subs }) => (
+                    <section key={cat.key} className="onb-group" aria-label={cat.name}>
+                      <h3 className="onb-group-title">{cat.name}</h3>
+                      {renderSubCategoryChips(subs)}
+                    </section>
+                  ))
+                )
+              ) : (
+                activeCategoryGroup && (
+                  <section className="onb-group" aria-label={activeCategoryGroup.name}>
+                    <div className="onb-drawer-group-head">
+                      <h3 className="onb-group-title">{activeCategoryGroup.name}</h3>
+                      <span className="onb-drawer-group-count">
+                        {(activeCategoryGroup.sub_categories || []).length} options
+                      </span>
+                    </div>
+                    {renderSubCategoryChips(activeCategoryGroup.sub_categories || [])}
+                  </section>
+                )
+              )}
+            </div>
+          </Drawer>
+        </div>
       );
     }
 
@@ -518,60 +745,13 @@ const ClientRegister = () => {
         {pickerGroups.map(({ cat, subs }) => (
           <section key={cat.key} id={`onb-group-${cat.key}`} className="onb-group" aria-label={cat.name}>
             <h3 className="onb-group-title">{cat.name}</h3>
-            <div className="onb-chip-grid">
-              {subs.map((sc) => {
-                const isOn = selectedSubIds.includes(sc.id);
-                const isDisabled = !isOn && atSubLimit;
-                return (
-                  <button
-                    key={sc.id}
-                    type="button"
-                    aria-pressed={isOn}
-                    disabled={isDisabled}
-                    title={sc.description || sc.name}
-                    onClick={() => toggleSubCategory(sc.id)}
-                    className={`onb-chip ${isOn ? 'is-selected' : ''}`}
-                  >
-                    {isOn && <CheckOutlined aria-hidden="true" />}
-                    <span>{sc.name}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {renderSubCategoryChips(subs)}
           </section>
         ))}
 
         {/* Sticky footer for the picker: count, removable picks and the cap notice */}
         <div className="onb-pick-tray" role="region" aria-label="Selected business types">
-          <div className="onb-pick-count">
-            <strong>
-              {selectedSubIds.length} of {maxSubCategories}
-            </strong>
-            <span>selected</span>
-          </div>
-          {selectedPicks.length > 0 ? (
-            <div className="onb-pick-tags">
-              {selectedPicks.map(({ sub }) => (
-                <button
-                  key={sub.id}
-                  type="button"
-                  className="onb-pick-tag"
-                  onClick={() => toggleSubCategory(sub.id)}
-                  aria-label={`Remove ${sub.name}`}
-                >
-                  <span>{sub.name}</span>
-                  <CloseOutlined aria-hidden="true" />
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div className="onb-pick-empty">Pick at least one business type to continue.</div>
-          )}
-          {atSubLimit && (
-            <div className="onb-pick-limit" role="status">
-              You can add up to {maxSubCategories} categories. Remove one to add another.
-            </div>
-          )}
+          {renderPickSummary()}
         </div>
       </div>
     );
