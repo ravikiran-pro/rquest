@@ -773,7 +773,7 @@ const ClientRegister = () => {
       <div className="merchant-page-shell onb-shell">
         {/* VIEW A: Merchant Outlets Hub (When not onboarding) */}
         {!isFormEnable && (
-          <div>
+          <div className="onb-hub">
             <div className="onb-hub-head">
               <div className="onb-hub-head-text">
                 <Title level={3} className="onb-title">
@@ -914,10 +914,20 @@ const ClientRegister = () => {
                       >
                         Manage
                       </Button>
-                      <Button icon={<EyeOutlined />} onClick={() => history.push(`/shop/${shop.id}`)}>
-                        View storefront
+                      <Button
+                        className="onb-action-secondary"
+                        icon={<EyeOutlined />}
+                        aria-label={`View storefront of ${shop.shop_name || 'this outlet'}`}
+                        onClick={() => history.push(`/shop/${shop.id}`)}
+                      >
+                        View
                       </Button>
-                      <Button icon={<ShareAltOutlined />} onClick={() => shareStore(shop)}>
+                      <Button
+                        className="onb-action-secondary"
+                        icon={<ShareAltOutlined />}
+                        aria-label={`Share ${shop.shop_name || 'this outlet'}`}
+                        onClick={() => shareStore(shop)}
+                      >
                         Share
                       </Button>
                     </div>
