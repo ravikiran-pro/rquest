@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Alert, Button, Drawer, Grid, Input, Modal, Select, Skeleton, Switch, Tag, Tooltip, message } from 'antd';
+import { Alert, Button, Drawer, Grid, Input, Modal, Select, Switch, Tag, Tooltip, message } from 'antd';
+import { ItemSkeletonList } from '../../../app/components';
 import { LockOutlined, PlusOutlined, DeleteOutlined, ReloadOutlined, UndoOutlined, SaveOutlined } from '@ant-design/icons';
 import { netWorkCall, apiConfig } from '../../../app/utils';
 import { fieldSource } from '../../../app/utils/form_schema';
@@ -432,7 +433,9 @@ const FormSettings = ({ open, onClose, shop }) => {
   const subName = entry?.sub_category?.name || '';
 
   const body = () => {
-    if (loading && entries.length === 0) return <Skeleton active paragraph={{ rows: 6 }} />;
+    if (loading && entries.length === 0) {
+      return <ItemSkeletonList variant="record-card" count={3} label="Loading form settings" />;
+    }
     if (error && entries.length === 0) {
       return (
         <Alert

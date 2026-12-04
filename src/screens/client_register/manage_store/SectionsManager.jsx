@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
-import { Alert, Button, Checkbox, Drawer, Dropdown, Empty, Grid, Input, Modal, Skeleton, Tooltip, Typography, message } from 'antd';
+import { Alert, Button, Checkbox, Drawer, Dropdown, Empty, Grid, Input, Modal, Tooltip, Typography, message } from 'antd';
+import { ItemSkeletonList } from '../../../app/components';
 import {
   ArrowUpOutlined,
   ArrowDownOutlined,
@@ -78,7 +79,7 @@ const SectionItemsDrawer = ({ shopId, section, sections, onClose, onMoved }) => 
       }
     >
       {list.loading && !list.loaded ? (
-        <Skeleton active />
+        <ItemSkeletonList variant="product-row" count={5} label="Loading section items" />
       ) : list.error && list.items.length === 0 ? (
         <Alert type="error" showIcon message={list.error} action={<Button size="small" onClick={() => list.reload({ silent: false })}>Retry</Button>} />
       ) : list.items.length === 0 ? (
@@ -419,7 +420,7 @@ const SectionsManager = ({ shop, sectionsState, onChanged }) => {
       )}
 
       {loading && !loaded ? (
-        <Skeleton active paragraph={{ rows: 4 }} />
+        <ItemSkeletonList variant="inventory-row" count={4} label="Loading sections" />
       ) : error && sections.length === 0 ? (
         <Alert
           type="error"

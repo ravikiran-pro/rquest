@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Alert, Button, Checkbox, Dropdown, Empty, Input, InputNumber, Modal, Skeleton, Switch, Typography, message } from 'antd';
+import { Alert, Button, Checkbox, Dropdown, Empty, Input, InputNumber, Modal, Switch, Typography, message } from 'antd';
+import { ItemSkeletonList } from '../../../app/components';
 import { SearchOutlined, ReloadOutlined, CheckCircleOutlined, StopOutlined, SwapOutlined, CloseOutlined } from '@ant-design/icons';
 import { QtyStepper } from '../../../app/components/listings/StockControl';
 import { apiErrorText, codeText } from '../../../app/utils/catalogue_api';
@@ -364,11 +365,7 @@ const InventoryTab = ({ shop, sections, active, isPhone, initialFilter, refreshK
     if (list.loading && !list.loaded) {
       return (
         <div className="mc-inv-list">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="mc-inv-row">
-              <Skeleton active avatar={{ shape: 'square', size: 40 }} title={{ width: '60%' }} paragraph={{ rows: 1, width: '40%' }} />
-            </div>
-          ))}
+          <ItemSkeletonList variant="inventory-row" count={6} label="Loading inventory" />
         </div>
       );
     }

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
-import { Button, Row, Skeleton } from 'antd';
+import { Button, Row } from 'antd';
+import { ItemSkeletonList } from '../../app/components';
 import { RightOutlined, ReloadOutlined } from '@ant-design/icons';
 import './storefront.css';
 
@@ -51,8 +52,7 @@ const SectionBlock = ({ section, renderItem, filterItem, onNeedItems, onSeeAll, 
 
       {!section.loaded && !section.error && (
         <div className="sf-block-skeleton">
-          <Skeleton active avatar={{ shape: 'square', size: 76 }} paragraph={{ rows: 2 }} />
-          <Skeleton active avatar={{ shape: 'square', size: 76 }} paragraph={{ rows: 2 }} />
+          <ItemSkeletonList variant="product-tile" count={2} label="Loading products" />
         </div>
       )}
 

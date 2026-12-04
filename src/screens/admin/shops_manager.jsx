@@ -14,11 +14,11 @@ import {
   Empty,
   Pagination,
   Popconfirm,
-  Skeleton,
   Spin,
   Tooltip,
   message,
 } from 'antd';
+import { ItemSkeletonList } from '../../app/components';
 import {
   ShopOutlined,
   SettingOutlined,
@@ -769,11 +769,7 @@ const ShopsManager = () => {
         <Spin spinning={loading && hasLoaded}>
           {initialLoading ? (
             <div className="admin-card-list" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="admin-record-card" style={{ padding: 14 }}>
-                  <Skeleton active avatar={{ shape: 'square', size: 48 }} paragraph={{ rows: 2 }} />
-                </div>
-              ))}
+              <ItemSkeletonList variant="store-card" count={3} label="Loading stores" />
             </div>
           ) : shopsList.length === 0 ? (
             <div className="admin-record-card" style={{ padding: '24px 12px' }}>

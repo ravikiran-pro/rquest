@@ -35,6 +35,7 @@ import { apiConfig, netWorkCall, shopSubCategories } from '../../app/utils';
 import { codeText, apiErrorText, isCatalogueUnavailable } from '../../app/utils/catalogue_api';
 import { fallbackStockMode, DEFAULT_LOW_STOCK } from '../../app/utils/stock';
 import { AddProductModal, ImportProductCsvModal } from '../../app/components/listings';
+import { ItemSkeletonList } from '../../app/components';
 import routes from '../../app/routes/routes';
 import { colors } from '../../app/styles/theme';
 import '../client_register/client_register.css';
@@ -765,6 +766,13 @@ const StoreCatalogueScreen = () => {
           message={loadError}
           action={<Button size="small" onClick={reloadAll}>Try again</Button>}
         />
+      );
+    }
+    if (loading && viewRows.length === 0) {
+      return isPhone ? (
+        <ItemSkeletonList variant="record-card" count={5} label="Loading catalogue" />
+      ) : (
+        <ItemSkeletonList variant="table-row" count={8} label="Loading catalogue" />
       );
     }
     if (viewRows.length === 0 && !loading) {

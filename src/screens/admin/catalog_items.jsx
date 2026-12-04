@@ -21,10 +21,10 @@ import {
   Empty,
   Alert,
   Pagination,
-  Skeleton,
   Grid,
   message,
 } from 'antd';
+import { ItemSkeletonList } from '../../app/components';
 import {
   PlusOutlined,
   PictureOutlined,
@@ -998,11 +998,7 @@ const CatalogItems = () => {
     if (!loaded && loading) {
       return (
         <div className="admin-card-list" aria-busy="true">
-          {[0, 1, 2].map((k) => (
-            <div key={k} className="admin-record-card">
-              <Skeleton avatar={{ shape: 'square' }} active paragraph={{ rows: 2 }} />
-            </div>
-          ))}
+          <ItemSkeletonList variant="record-card" count={3} label="Loading catalog items" />
         </div>
       );
     }

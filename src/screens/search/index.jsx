@@ -45,6 +45,7 @@ import {
   AiSearchModal,
   OfferingCard,
   FilterSidebar,
+  ItemSkeletonList,
 } from '../../app/components';
 import {
   getLocationName,
@@ -1121,10 +1122,19 @@ const SearchScreen = () => {
 
           <Col xs={24} md={16} lg={17} xl={18} xxl={19}>
             {loading ? (
-              <div style={{ padding: '60px 0', textAlign: 'center' }}>
-                <Spin size="large" />
-                <div style={{ marginTop: 12, color: '#64748B', fontSize: 13 }}>Scanning neighborhood radius...</div>
-              </div>
+              viewMode === 'list' ? (
+                <ItemSkeletonList
+                  variant="search-list-row"
+                  count={8}
+                  label="Scanning neighborhood radius"
+                />
+              ) : (
+                <ItemSkeletonList
+                  variant={searchMode === 'shops' ? 'shop-card' : 'offering-card'}
+                  count={6}
+                  label="Scanning neighborhood radius"
+                />
+              )
             ) : visibleItems.length === 0 ? (
               <div style={{ background: '#FFFFFF', borderRadius: 16, border: '1px solid #ECE7DF', padding: '48px 20px', textAlign: 'center' }}>
                 <Empty

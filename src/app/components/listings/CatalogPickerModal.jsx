@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
-import { Modal, Input, InputNumber, Button, Typography, Flex, Tag, Alert, Empty, Spin, message } from 'antd';
+import { Modal, Input, InputNumber, Button, Typography, Flex, Tag, Alert, Empty, message } from 'antd';
+import { ItemSkeletonList } from '../skeletons';
 import { SearchOutlined, AppstoreOutlined, CheckCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { netWorkCall, apiConfig } from '../../utils';
 import { colors, radii, typography, shadows } from '../../styles/theme';
@@ -294,9 +295,7 @@ const CatalogPickerModal = ({ open, shopId, onClose, onImported }) => {
     }
     if (loading && results.length === 0) {
       return (
-        <div style={{ textAlign: 'center', padding: 32 }}>
-          <Spin />
-        </div>
+        <ItemSkeletonList variant="product-row" count={5} label="Searching catalog" />
       );
     }
     if (searchError) {

@@ -11,7 +11,6 @@ import {
   Badge,
   Switch,
   message,
-  Spin,
   Empty,
   Divider,
   Flex,
@@ -27,6 +26,7 @@ import { useGlobalStore } from '../../app/services';
 import { useHistory } from 'react-router-dom';
 import Routes from '../../app/routes/routes';
 import { colors, radii } from '../../app/styles/theme';
+import { ItemSkeletonList } from '../../app/components';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -222,10 +222,11 @@ const DeliveryPortalScreen = () => {
             children: (
               <div>
                 {loading ? (
-                  <div style={{ textAlign: 'center', padding: '50px 0' }}>
-                    <Spin size="large" />
-                    <div style={{ marginTop: 12, color: '#64748b' }}>Scanning neighborhood tasks...</div>
-                  </div>
+                  <ItemSkeletonList
+                    variant="delivery-card"
+                    count={3}
+                    label="Scanning neighborhood tasks"
+                  />
                 ) : openTasks.length === 0 ? (
                   <Empty
                     description="No open delivery requests in your 2 km zone right now"

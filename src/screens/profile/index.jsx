@@ -14,7 +14,6 @@ import {
   Progress,
   Row,
   Segmented,
-  Skeleton,
   Space,
   Statistic,
   Steps,
@@ -49,6 +48,7 @@ import { useHistory, useLocation } from 'react-router-dom';
 import { useGlobalStore } from '../../app/services';
 import { netWorkCall, apiConfig, checkUserRole, getPreciseUserLocation, getLocationName } from '../../app/utils';
 import Routes from '../../app/routes/routes';
+import { ItemSkeletonList } from '../../app/components';
 import { AddressCard, AddressModal, ResponsiveSheet } from '../../app/components/profile';
 import './profile.css';
 
@@ -436,9 +436,7 @@ const ProfileScreen = () => {
   if (loading) {
     return (
       <div className="rq-profile">
-        <Card className="rq-profile-hero">
-          <Skeleton avatar active paragraph={{ rows: 3 }} />
-        </Card>
+        <ItemSkeletonList variant="address-card" count={3} label="Loading profile" />
       </div>
     );
   }

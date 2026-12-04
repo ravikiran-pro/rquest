@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Alert, Button, Checkbox, Dropdown, Empty, Input, InputNumber, Modal, Segmented, Select, Skeleton, Typography, message } from 'antd';
+import { Alert, Button, Checkbox, Dropdown, Empty, Input, InputNumber, Modal, Segmented, Select, Typography, message } from 'antd';
+import { ItemSkeletonList } from '../../../app/components';
 import {
   PlusOutlined,
   SearchOutlined,
@@ -310,11 +311,7 @@ const ProductsTab = ({
     if (list.loading && !list.loaded) {
       return (
         <div className="ms-item-list">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="ms-item-row">
-              <Skeleton active avatar={{ shape: 'square', size: 64 }} title={{ width: '70%' }} paragraph={{ rows: 2, width: ['35%', '60%'] }} />
-            </div>
-          ))}
+          <ItemSkeletonList variant="product-row" count={5} label="Loading products" />
         </div>
       );
     }

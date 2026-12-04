@@ -8,7 +8,6 @@ import {
   Button,
   Row,
   Col,
-  Spin,
   Empty,
   Divider,
   message,
@@ -48,6 +47,7 @@ import { colors, typography, radii, shadows } from '../../app/styles/theme';
 import { useHistory } from 'react-router-dom';
 import Routes from '../../app/routes/routes';
 import AdminOrdersAccounts from '../admin/orders_accounts';
+import { ItemSkeletonList } from '../../app/components';
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -525,8 +525,12 @@ const OrdersScreen = () => {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
-        <Spin size="large" tip="Loading Store & Customer Orders..." />
+      <div style={{ maxWidth: 960, margin: '0 auto', padding: '24px 16px', minHeight: '60vh' }}>
+        <ItemSkeletonList
+          variant="order-card"
+          count={4}
+          label="Loading store and customer orders"
+        />
       </div>
     );
   }

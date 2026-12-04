@@ -11,7 +11,6 @@ import {
   Pagination,
   Popconfirm,
   Result,
-  Skeleton,
   Space,
   Switch,
   Table,
@@ -20,6 +19,7 @@ import {
   Upload,
   message,
 } from 'antd';
+import { ItemSkeletonList } from '../../app/components';
 import {
   DeleteOutlined,
   EditOutlined,
@@ -406,11 +406,7 @@ const MasterRecords = ({
     if (!loaded && loading) {
       return (
         <div className="admin-card-list" aria-busy="true">
-          {[0, 1, 2].map((k) => (
-            <div key={k} className="admin-record-card">
-              <Skeleton avatar={{ shape: 'square' }} active paragraph={{ rows: 1 }} />
-            </div>
-          ))}
+          <ItemSkeletonList variant="record-card" count={3} label="Loading records" />
         </div>
       );
     }

@@ -26,6 +26,7 @@ import {
   ControlOutlined,
 } from '@ant-design/icons';
 import ChatIcon from '../common/ChatIcon';
+import { ItemSkeletonList } from '../skeletons';
 import {
   useNavSession,
   useSignOut,
@@ -69,6 +70,7 @@ const Navbar = ({ open, handleOpen }) => {
   const showCart = navRole === 'guest' || isCustomer;
 
   const [notificationsList, setNotificationsList] = useState([]);
+  const [notifLoading, setNotifLoading] = useState(false);
   const [unreadNotifCount, setUnreadNotifCount] = useState(0);
   const [isPushEnabled, setIsPushEnabled] = useState(
     typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted'
@@ -76,6 +78,7 @@ const Navbar = ({ open, handleOpen }) => {
 
   const loadNotifications = async () => {
     if (!user_data?.user_id) return;
+    setNotifLoading(true);
     try {
       const res = await netWorkCall(apiConfig.notifications_list, 'GET', null, true);
       if (res?.success && Array.isArray(res?.data)) {
@@ -88,6 +91,8 @@ const Navbar = ({ open, handleOpen }) => {
       }
     } catch (e) {
       // Ignore notification fetch error
+    } finally {
+      setNotifLoading(false);
     }
   };
 
@@ -346,7 +351,9 @@ const Navbar = ({ open, handleOpen }) => {
       )}
 
       <div className="nav-notif-list">
-        {notificationsList.length === 0 ? (
+        {notifLoading && notificationsList.length === 0 ? (
+          <ItemSkeletonList variant="notif-panel-row" count={4} label="Loading notifications" />
+        ) : notificationsList.length === 0 ? (
           <div className="nav-notif-empty">No notifications yet</div>
         ) : (
           notificationsList.slice(0, 10).map((item, idx) => (
