@@ -43,17 +43,16 @@ prepared AS (
   SELECT
     r.code,
     CASE WHEN r.type = 'service' THEN 'SAC' ELSE 'HSN' END AS type,
-    length(r.code) AS level,
-    left(r.code, 2) AS chapter,
     CASE WHEN length(r.code) > 2 THEN left(r.code, length(r.code) - 2) END AS parent_code,
     r.description
   FROM r
   WHERE length(r.code) IN (2, 4, 6, 8)
 )
+-- level and chapter are GENERATED ALWAYS in catalog.hsn_codes; do not write them.
 INSERT INTO catalog.hsn_codes (
-  code, type, level, chapter, parent_code, description, description_raw, description_basis,
+  code, type, parent_code, description, description_raw, description_basis,
   content_hash, is_active, first_run_id, last_changed_run_id, created_at, updated_at)
-SELECT p.code, p.type, p.level, p.chapter, p.parent_code, p.description, p.description,
+SELECT p.code, p.type, p.parent_code, p.description, p.description,
   'source', encode(sha256(convert_to(p.description, 'UTF8')), 'hex'),
   true, :run_id, :run_id, now(), now()
 FROM prepared p
