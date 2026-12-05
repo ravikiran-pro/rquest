@@ -1,9 +1,24 @@
 'use strict';
 require('dotenv').config();
+const dns = require('dns');
+const net = require('net');
 const fs = require('fs');
 const path = require('path');
 const Sequelize = require('sequelize');
 const process = require('process');
+
+// Node 20+ enables Happy Eyeballs (autoSelectFamily) with a 250ms timeout,
+// which aborts TCP handshakes to remote Postgres hosts when RTT > 250ms.
+if (typeof dns.setDefaultResultOrder === 'function') {
+  dns.setDefaultResultOrder('ipv4first');
+}
+if (
+  typeof net.setDefaultAutoSelectFamilyAttemptTimeout === 'function' &&
+  typeof net.getDefaultAutoSelectFamilyAttemptTimeout === 'function' &&
+  net.getDefaultAutoSelectFamilyAttemptTimeout() < 5000
+) {
+  net.setDefaultAutoSelectFamilyAttemptTimeout(5000);
+}
 const basename = path.basename(__filename);
 const env = process.env.NODE_ENV || 'development';
 const config = require(__dirname + '/../config/config.js')[env];

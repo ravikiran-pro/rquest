@@ -94,7 +94,10 @@ server.listen(PORT, async () => {
       if (db.otp_codes) await db.otp_codes.sync();
     }
   } catch (dbErr) {
-    console.warn('DB self-heal check:', dbErr.message);
+    console.warn(
+      'DB self-heal check:',
+      dbErr.message || (dbErr.parent && (dbErr.parent.code || dbErr.parent.message)) || dbErr.name || dbErr
+    );
   }
 });
 
